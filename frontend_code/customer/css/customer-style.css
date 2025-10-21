@@ -1,0 +1,544 @@
+/* 客户填写界面专用样式 */
+
+/* 重置和基础样式 */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #2d3748;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* 客户容器 */
+.customer-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* 页面标题 */
+.customer-header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(103, 126, 234, 0.2);
+    backdrop-filter: blur(10px);
+}
+
+.customer-title {
+    margin: 0 0 10px 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.customer-subtitle {
+    margin: 0;
+    font-size: 16px;
+    color: #718096;
+}
+
+/* 客户友好提示 */
+.customer-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    background: rgba(248, 249, 255, 0.95);
+    border: 1px solid rgba(103, 126, 234, 0.2);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    backdrop-filter: blur(10px);
+}
+
+.notice-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.notice-content h4 {
+    margin: 0 0 8px 0;
+    color: #2d3748;
+    font-size: 16px;
+}
+
+.notice-content p {
+    margin: 0 0 12px 0;
+    color: #4a5568;
+    font-size: 14px;
+}
+
+.notice-content ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.notice-content li {
+    color: #4a5568;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+/* 表单容器 */
+.form-container {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 8px 32px rgba(103, 126, 234, 0.2);
+    backdrop-filter: blur(10px);
+}
+
+/* 表单区块 */
+.form-section {
+    margin-bottom: 40px;
+}
+
+.form-section:last-of-type {
+    margin-bottom: 30px;
+}
+
+/* 区块标题 */
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.section-header h3 {
+    margin: 0;
+    color: #2d3748;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.section-badge {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* 表单网格 */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+/* 表单组 */
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+/* 表单标签 */
+.form-label {
+    display: block;
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.form-label.required {
+    position: relative;
+}
+
+.required-mark {
+    color: #e53e3e;
+    margin-left: 2px;
+}
+
+/* 带单位的输入框 */
+.input-with-unit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-input {
+    flex: 1;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e0;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    text-align: right;
+    background: white;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-input::placeholder {
+    color: #a0aec0;
+}
+
+.unit {
+    color: #718096;
+    font-size: 14px;
+    font-weight: 500;
+    min-width: 30px;
+}
+
+/* 银行贷款部分 */
+.bank-loans-container {
+    position: relative;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #718096;
+}
+
+.empty-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.empty-state p {
+    margin: 0 0 8px 0;
+    font-size: 16px;
+}
+
+.bank-loans-list {
+    margin-bottom: 20px;
+}
+
+/* 银行贷款表格头部 */
+.bank-loans-header {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1.5fr 1.2fr 1.2fr auto;
+    gap: 15px;
+    padding: 10px 15px;
+    background: #e2e8f0;
+    border-radius: 6px 6px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #4a5568;
+    margin-bottom: 0;
+}
+
+.bank-header-cell {
+    text-align: center;
+}
+
+/* 新的银行贷款一行布局 */
+.bank-loan-row {
+    background: #f7fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+}
+
+.bank-row-fields {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1.5fr 1.2fr 1.2fr auto;
+    gap: 15px;
+    align-items: center;
+}
+
+.bank-field {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.bank-input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    font-size: 13px;
+    background: white;
+    transition: all 0.2s ease;
+}
+
+.bank-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+}
+
+.bank-input::placeholder {
+    color: #a0aec0;
+    font-size: 12px;
+}
+
+.bank-unit {
+    color: #718096;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.remove-bank-btn {
+    background: #fed7d7;
+    color: #e53e3e;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+
+.remove-bank-btn:hover {
+    background: #feb2b2;
+}
+
+/* Top5表格 */
+.top5-subsection {
+    margin-bottom: 30px;
+}
+
+.top5-subsection h4 {
+    margin: 0 0 15px 0;
+    color: #2d3748;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.top5-table-container {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.top5-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+.top5-table th {
+    background: #f7fafc;
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #4a5568;
+    font-size: 13px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.top5-table td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.top5-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.top5-table input,
+.top5-table select {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e0;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+/* 按钮样式 */
+.btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.btn-secondary {
+    background: #e2e8f0;
+    color: #4a5568;
+}
+
+.btn-secondary:hover {
+    background: #cbd5e0;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid #cbd5e0;
+    color: #4a5568;
+}
+
+.btn-outline:hover {
+    background: #f7fafc;
+    border-color: #a0aec0;
+}
+
+.add-bank-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 15px;
+}
+
+/* 表单提交区域 */
+.form-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* 加载遮罩 */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.loading-spinner {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #e2e8f0;
+    border-top: 4px solid #667eea;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 15px auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .customer-container {
+        padding: 15px;
+    }
+    
+    .customer-header {
+        padding: 20px;
+    }
+    
+    .customer-title {
+        font-size: 24px;
+    }
+    
+    .form-container {
+        padding: 20px;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .top5-table-container {
+        overflow-x: auto;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    /* 银行贷款移动端布局 */
+    .bank-loans-header {
+        display: none; /* 隐藏表格头部 */
+    }
+    
+    .bank-row-fields {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .bank-field {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+    }
+    
+    .bank-field::before {
+        content: attr(data-label);
+        font-size: 12px;
+        font-weight: 600;
+        color: #4a5568;
+    }
+    
+    .bank-loan-row {
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .customer-notice {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .input-with-unit {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+    }
+    
+    .form-input {
+        text-align: left;
+    }
+    
+    .unit {
+        text-align: left;
+        font-size: 12px;
+    }
+}

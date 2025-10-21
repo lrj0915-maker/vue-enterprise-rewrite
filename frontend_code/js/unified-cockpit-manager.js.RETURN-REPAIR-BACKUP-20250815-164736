@@ -1,0 +1,1060 @@
+﻿// =====================================================
+// 企业服务系统 - 统一驾驶舱管理器 (unified-cockpit-manager.js)
+// 架构师简报遵循版本: V12.0
+// 创建日期: 2025-08-12
+// 描述: 前端核心控制器，实现三大架构原则
+// =====================================================
+
+class UnifiedCockpitManager {
+    constructor() {
+        // 原则二：前端状态的集中管理 - 所有核心状态在此统一管理
+        this.currentCustomer = null;
+        this.currentStage = 'customer-selection-stage';
+        this.businessModules = [];
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => this.init());
+    }
+
+    init() {
+        console.log('🚀 驾驶舱管理器 V12.0 初始化...');
+        console.log('📋 遵循架构师简报三大核心原则');
+        this.bindEventListeners();
+        this.loadCustomers();
+        this.loadTasks();
+    }
+
+    // 原则二：核心导航逻辑 - 通过CSS .active类统一控制舞台显示
+    switchStage(stageName) {
+        console.log(`🔄 切换舞台: ${this.currentStage} -> ${stageName}`);
+
+        // 移除所有舞台的active类
+        document.querySelectorAll('.stage-container').forEach(stage => {
+            stage.classList.remove('active');
+        });
+
+        // 激活目标舞台
+        const targetStage = document.getElementById(stageName);
+        if (targetStage) {
+            targetStage.classList.add('active');
+            this.currentStage = stageName;
+            console.log(`✅ 舞台切换成功: ${stageName}`);
+        } else {
+            console.error(`❌ 关键错误：找不到舞台容器ID: ${stageName}`);
+        }
+    }
+
+    // 原则三：交互逻辑的统一委托 - 单一全局事件监听器
+    bindEventListeners() {
+        console.log('🔗 绑定统一事件监听器...');
+
+        // 智能客户搜索功能事件绑定
+        this.initSmartCustomerSelector();
+
+        // 原则三：全局事件委托 - 通过data-action属性统一分发所有点击事件
+        document.addEventListener('click', (e) => {
+            const actionElement = e.target.closest('[data-action]');
+            if (!actionElement) return;
+
+            const action = actionElement.dataset.action;
+            console.log(`🎯 执行动作: ${action}`);
+
+            // 统一的事件分发switch语句
+            switch (action) {
+                case 'go-back-to-customer-selection':
+                    this.goBackToCustomerSelection();
+                    break;
+                case 'go-back-to-business-selection':
+                case 'go-back-to-module-selection':  // 兼容客户评级模块的返回按钮
+                    this.goBackToBusinessSelection();
+                    break;
+                case 'select-module':
+                    const moduleId = actionElement.dataset.moduleId;
+                    this.selectBusinessModule(moduleId);
+                    break;
+                case 'add-task':
+                    const quadrant = actionElement.dataset.quadrant;
+                    this.showAddTaskModal(quadrant);
+                    break;
+                case 'close-modal':
+                    this.closeAddTaskModal();
+                    break;
+                case 'submit-add-task':
+                    this.submitAddTask();
+                    break;
+
+                default:
+                    console.warn(`⚠️ 未知动作: ${action}`);
+            }
+        });
+
+        // 任务复选框状态切换事件
+        document.addEventListener('change', (e) => {
+            if (e.target.classList.contains('task-checkbox')) {
+                const taskId = e.target.dataset.taskId;
+                this.toggleTaskStatus(taskId);
+            }
+        });
+
+        // 任务标题点击展开编辑区事件
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('task-title')) {
+                const taskItem = e.target.closest('.task-item');
+                this.toggleTaskEditArea(taskItem);
+            }
+        });
+
+        // 任务删除按钮点击事件
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('task-delete-btn')) {
+                e.stopPropagation(); // 防止触发其他点击事件
+                const taskId = e.target.dataset.taskId;
+                this.deleteTask(taskId);
+            }
+        });
+
+        // 编辑区输入框自动保存事件
+        document.addEventListener('blur', (e) => {
+            if (e.target.matches('.task-edit-area .form-input, .task-edit-area .form-textarea, .task-edit-area .form-select')) {
+                const taskId = e.target.dataset.taskId;
+                const editArea = e.target.closest('.task-edit-area');
+                this.autoSaveTask(taskId, editArea);
+            }
+        }, true);
+    }
+
+    // 客户选择事件处理
+    onCustomerSelect(event) {
+        const companyId = event.target.value;
+        if (!companyId) return;
+
+        // 获取客户名称 - 兼容智能搜索和传统select
+        let customerName = '';
+        if (event.target.options && event.target.selectedIndex >= 0) {
+            // 传统select模式
+            customerName = event.target.options[event.target.selectedIndex].text;
+        } else {
+            // 智能搜索模式 - 从客户列表中查找
+            const customer = this.customersList.find(c => c.id === companyId);
+            customerName = customer ? customer.company_name : '未知客户';
+        }
+
+        // 原则二：状态集中管理 - 更新当前客户状态
+        this.currentCustomer = {
+            id: companyId,
+            name: customerName
+        };
+
+        console.log(`✅ 客户已选择: ${this.currentCustomer.name}`);
+
+        // 更新客户信息显示
+        document.getElementById('selected-customer-info').innerHTML =
+            `<h3>当前客户：${this.currentCustomer.name}</h3>`;
+
+        // 加载业务模块并切换舞台
+        this.loadBusinessModules();
+        this.switchStage('business-selection-stage');
+    }
+
+    // 业务模块选择处理
+    selectBusinessModule(moduleId) {
+        console.log(`🎯 选择业务模块: ${moduleId}`);
+        this.switchStage('module-content-wrapper');
+
+        // 🔧 修复：激活模块内容区域显示
+        const moduleContentArea = document.getElementById('module-content-area');
+        if (moduleContentArea) {
+            moduleContentArea.classList.add('active');
+            console.log('✅ 模块内容区域已激活显示');
+        }
+
+        // 根据模块ID调用对应的模块处理器
+        if (moduleId === 'deposit_services') {
+            // 调用协定存款模块
+            console.log('🔗 尝试调用协定存款模块...');
+            if (typeof depositServicesModule !== 'undefined') {
+                console.log('✅ 协定存款模块已加载，开始初始化');
+                depositServicesModule.handleModuleClick();
+            } else {
+                console.error('❌ 协定存款模块未加载');
+                const contentArea = document.getElementById('module-content-area');
+                if (contentArea) {
+                    contentArea.innerHTML = `
+                        <div class="card" style="margin: 20px; padding: 20px; background: #ffebee; border-radius: 8px;">
+                            <h3>❌ 模块加载失败</h3>
+                            <p>协定存款业务模块未正确加载，请刷新页面重试。</p>
+                        </div>
+                    `;
+                }
+            }
+        } else if (moduleId === 'contract_disbursement') {
+            // 调用合同支用模块 - 遵循协定存款模块的成功模式
+            console.log('🔗 尝试调用合同支用模块...');
+            if (typeof contractDisbursementModule !== 'undefined') {
+                console.log('✅ 合同支用模块已加载，开始初始化');
+                contractDisbursementModule.handleModuleClick();
+            } else {
+                console.error('❌ 合同支用模块未加载');
+                const contentArea = document.getElementById('module-content-area');
+                if (contentArea) {
+                    contentArea.innerHTML = `
+                        <div class="card" style="margin: 20px; padding: 20px; background: #ffebee; border-radius: 8px;">
+                            <h3>❌ 模块加载失败</h3>
+                            <p>合同支用业务模块未正确加载，请刷新页面重试。</p>
+                        </div>
+                    `;
+                }
+            }
+        } else {
+            // 其他模块显示占位符
+            const contentArea = document.getElementById('module-content-area');
+            if (contentArea) {
+                contentArea.innerHTML = `
+                    <div class="card" style="margin: 20px; padding: 20px; background: white; border-radius: 8px;">
+                        <h3>🚧 ${moduleId} 模块</h3>
+                        <p>这里是【${moduleId}】模块的功能区域。</p>
+                        <p>后续将由独立的模块JS文件进行具体功能实现。</p>
+                    </div>
+                `;
+            }
+        }
+    }
+
+    // 导航返回方法
+    goBackToCustomerSelection() {
+        console.log('🔙 返回客户选择');
+        this.currentCustomer = null;
+
+        // 清空智能搜索输入框和隐藏字段
+        const searchInput = document.getElementById('customer-search-input');
+        const hiddenInput = document.getElementById('customer-select');
+
+        if (searchInput) searchInput.value = '';
+        if (hiddenInput) hiddenInput.value = '';
+
+        this.hideDropdown();
+        this.switchStage('customer-selection-stage');
+    }
+
+    goBackToBusinessSelection() {
+        console.log('🔙 返回业务模块选择');
+
+        // 确保客户信息状态正确
+        if (this.currentCustomer) {
+            console.log(`📋 当前客户: ${this.currentCustomer.name}`);
+
+            // 1. 强制清理所有模块内容区域
+            const moduleContentArea = document.getElementById('module-content-area');
+            if (moduleContentArea) {
+                moduleContentArea.innerHTML = '';
+                moduleContentArea.classList.remove('active'); // 🔧 修复：隐藏模块内容区域
+                console.log('✅ 模块内容区域已清空并隐藏');
+            }
+
+            // 2. 更新客户信息显示
+            const customerInfo = document.getElementById('selected-customer-info');
+            if (customerInfo) {
+                customerInfo.innerHTML = `<h3>当前客户：${this.currentCustomer.name}</h3>`;
+                console.log('✅ 客户信息显示已更新');
+            }
+
+            // 3. 确保业务模块容器存在并可见
+            const businessContainer = document.getElementById('business-modules-container');
+            if (businessContainer) {
+                businessContainer.style.display = 'block';
+                console.log('✅ 业务模块容器已显示');
+            }
+
+            // 4. 先切换舞台
+            console.log('🔄 切换到业务模块选择舞台...');
+            this.switchStage('business-selection-stage');
+
+            // 5. 延迟加载业务模块，确保舞台切换完成
+            setTimeout(() => {
+                console.log('⚙️ 开始重新加载业务模块列表...');
+                this.loadBusinessModules().then(() => {
+                    console.log('✅ 业务模块列表加载完成');
+                }).catch(error => {
+                    console.error('❌ 业务模块列表加载失败:', error);
+                });
+            }, 150);
+
+        } else {
+            console.warn('⚠️ 当前客户信息丢失，返回客户选择页面');
+            this.goBackToCustomerSelection();
+        }
+    }
+
+    // 智能客户搜索选择器初始化
+    initSmartCustomerSelector() {
+        this.customersList = []; // 存储所有客户数据
+        this.currentHighlightIndex = -1; // 当前高亮选项索引
+
+        const searchInput = document.getElementById('customer-search-input');
+        const dropdown = document.getElementById('customer-dropdown');
+
+        if (!searchInput || !dropdown) return;
+
+        // 搜索输入事件
+        searchInput.addEventListener('input', (e) => {
+            this.handleCustomerSearch(e.target.value);
+        });
+
+        // 键盘导航事件
+        searchInput.addEventListener('keydown', (e) => {
+            this.handleKeyboardNavigation(e);
+        });
+
+        // 焦点事件 - 显示完整客户列表
+        searchInput.addEventListener('focus', () => {
+            if (this.customersList.length > 0) {
+                this.renderCustomerOptions(this.customersList); // 显示完整列表
+                this.showDropdown();
+            }
+        });
+
+        // 点击外部关闭下拉框
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.smart-customer-selector')) {
+                this.hideDropdown();
+            }
+        });
+
+        // 下拉选项点击事件
+        dropdown.addEventListener('click', (e) => {
+            const option = e.target.closest('.customer-option');
+            if (option) {
+                this.selectCustomer(option.dataset.customerId, option.dataset.customerName);
+            }
+        });
+    }
+
+    // 处理客户搜索
+    handleCustomerSearch(query) {
+        const dropdown = document.getElementById('customer-dropdown');
+        if (!dropdown) return;
+
+        const filteredCustomers = this.filterCustomers(query);
+        this.renderCustomerOptions(filteredCustomers);
+        this.showDropdown();
+        this.currentHighlightIndex = -1;
+    }
+
+    // 过滤客户列表
+    filterCustomers(query) {
+        if (!query.trim()) return this.customersList;
+
+        const searchTerm = query.toLowerCase();
+        return this.customersList.filter(customer => {
+            const name = customer.company_name.toLowerCase();
+            // 支持中文拼音首字母搜索（简化版）
+            const pinyin = this.getSimplePinyin(customer.company_name);
+            return name.includes(searchTerm) || pinyin.includes(searchTerm);
+        });
+    }
+
+    // 简化的拼音首字母提取
+    getSimplePinyin(text) {
+        // 简化版拼音首字母映射
+        const pinyinMap = {
+            '中': 'z', '国': 'g', '建': 'j', '设': 's', '银': 'y', '行': 'h',
+            '成': 'c', '都': 'd', '科': 'k', '技': 'j', '有': 'y', '限': 'x',
+            '公': 'g', '司': 's', '集': 'j', '团': 't', '股': 'g', '份': 'f'
+        };
+
+        return text.split('').map(char => pinyinMap[char] || char.toLowerCase()).join('');
+    }
+
+    // 渲染客户选项
+    renderCustomerOptions(customers) {
+        const dropdown = document.getElementById('customer-dropdown');
+        if (!dropdown) return;
+
+        if (customers.length === 0) {
+            dropdown.innerHTML = '<div class="no-results">未找到匹配的客户</div>';
+            return;
+        }
+
+        const optionsHTML = customers.map(customer => `
+            <div class="customer-option"
+                 data-customer-id="${customer.id}"
+                 data-customer-name="${customer.company_name}">
+                <div class="customer-name">${customer.company_name}</div>
+            </div>
+        `).join('');
+
+        dropdown.innerHTML = optionsHTML;
+    }
+
+    // 键盘导航处理
+    handleKeyboardNavigation(e) {
+        const dropdown = document.getElementById('customer-dropdown');
+        const options = dropdown.querySelectorAll('.customer-option');
+
+        switch (e.key) {
+            case 'ArrowDown':
+                e.preventDefault();
+                this.currentHighlightIndex = Math.min(this.currentHighlightIndex + 1, options.length - 1);
+                this.updateHighlight(options);
+                break;
+            case 'ArrowUp':
+                e.preventDefault();
+                this.currentHighlightIndex = Math.max(this.currentHighlightIndex - 1, -1);
+                this.updateHighlight(options);
+                break;
+            case 'Enter':
+                e.preventDefault();
+                if (this.currentHighlightIndex >= 0 && options[this.currentHighlightIndex]) {
+                    const option = options[this.currentHighlightIndex];
+                    this.selectCustomer(option.dataset.customerId, option.dataset.customerName);
+                }
+                break;
+            case 'Escape':
+                this.hideDropdown();
+                break;
+        }
+    }
+
+    // 更新高亮状态
+    updateHighlight(options) {
+        options.forEach((option, index) => {
+            option.classList.toggle('highlighted', index === this.currentHighlightIndex);
+        });
+    }
+
+    // 选择客户
+    selectCustomer(customerId, customerName) {
+        const searchInput = document.getElementById('customer-search-input');
+        const hiddenInput = document.getElementById('customer-select');
+
+        if (searchInput) searchInput.value = customerName;
+        if (hiddenInput) hiddenInput.value = customerId;
+
+        this.hideDropdown();
+
+        // 触发原有的客户选择逻辑
+        this.onCustomerSelect({ target: { value: customerId } });
+    }
+
+    // 显示下拉框
+    showDropdown() {
+        const dropdown = document.getElementById('customer-dropdown');
+        if (dropdown) dropdown.classList.remove('hidden');
+    }
+
+    // 隐藏下拉框
+    hideDropdown() {
+        const dropdown = document.getElementById('customer-dropdown');
+        if (dropdown) dropdown.classList.add('hidden');
+        this.currentHighlightIndex = -1;
+    }
+
+    // 异步加载客户列表
+    async loadCustomers() {
+        console.log('📋 加载客户列表...');
+        const customerSelect = document.getElementById('customer-select');
+
+        try {
+            const response = await fetch('/api/companies/list');
+            if (!response.ok) throw new Error('API网络响应错误');
+
+            const result = await response.json();
+            if (result.status !== 'success') throw new Error(result.message);
+
+            // 存储客户数据供智能搜索使用
+            this.customersList = result.data;
+
+            // 更新搜索输入框占位符
+            const searchInput = document.getElementById('customer-search-input');
+            if (searchInput) {
+                searchInput.placeholder = `点击选择客户或输入关键字搜索... (共${result.data.length}个客户)`;
+            }
+
+            // 更新下拉框状态
+            const dropdown = document.getElementById('customer-dropdown');
+            if (dropdown) {
+                dropdown.innerHTML = '<div class="dropdown-loading">点击输入框查看客户列表</div>';
+            }
+
+            console.log(`✅ 客户列表加载成功，共 ${result.data.length} 个客户`);
+
+        } catch (error) {
+            console.error('❌ 加载客户列表失败:', error);
+
+            // 更新搜索输入框和下拉框的错误状态
+            const searchInput = document.getElementById('customer-search-input');
+            const dropdown = document.getElementById('customer-dropdown');
+
+            if (searchInput) {
+                searchInput.placeholder = '加载客户失败，请检查后端服务';
+                searchInput.disabled = true;
+            }
+
+            if (dropdown) {
+                dropdown.innerHTML = '<div class="dropdown-loading">加载客户失败，请刷新页面重试</div>';
+            }
+        }
+    }
+
+    // 异步加载业务模块列表
+    async loadBusinessModules() {
+        console.log('⚙️ 加载业务模块列表...');
+
+        // 增强容器查找逻辑
+        let container = document.querySelector('#business-modules-container .modules-grid');
+        if (!container) {
+            console.warn('⚠️ 未找到 .modules-grid 容器，尝试查找备用容器');
+            container = document.querySelector('#business-modules-container');
+            if (!container) {
+                console.error('❌ 未找到业务模块容器');
+                return;
+            }
+        }
+
+        try {
+            const response = await fetch('/api/business-modules');
+            if (!response.ok) throw new Error('API网络响应错误');
+
+            const result = await response.json();
+            if (result.status !== 'success') throw new Error(result.message);
+
+            // 保存模块数据
+            this.businessModules = result.data;
+
+            // 清空并重新渲染模块卡片
+            container.innerHTML = '';
+            result.data.forEach(module => {
+                const card = document.createElement('div');
+                card.className = 'business-module-card';
+                // 原则三：使用data-action属性进行事件委托
+                card.dataset.action = 'select-module';
+                card.dataset.moduleId = module.module_name;
+                card.innerHTML = `
+                    <div class="module-icon">${module.icon || '📋'}</div>
+                    <h3 class="module-title">${module.display_name}</h3>
+                    <p class="module-description">${module.description || '暂无描述'}</p>
+                `;
+                container.appendChild(card);
+            });
+
+            console.log(`✅ 业务模块加载成功，共 ${result.data.length} 个模块`);
+
+        } catch (error) {
+            console.error('❌ 加载业务模块失败:', error);
+            if (container) {
+                container.innerHTML = '<p style="color: white;">加载业务模块失败,请检查后端服务。</p>';
+            }
+        }
+    }
+
+    // =====================================================
+    // 四象限待办事项功能实现 - 精品重建版
+    // =====================================================
+
+    // 1. 数据加载功能
+    async loadTasks() {
+        console.log('📋 加载四象限待办事项...');
+
+        try {
+            const response = await fetch('/api/tasks');
+            if (!response.ok) throw new Error('网络响应错误');
+
+            const result = await response.json();
+            if (result.status !== 'success') throw new Error(result.message);
+
+            // 清空所有象限
+            for (let i = 1; i <= 4; i++) {
+                const taskList = document.getElementById(`quadrant-${i}-tasks`);
+                if (taskList) {
+                    taskList.innerHTML = '';
+                }
+            }
+
+            // 按象限分组任务
+            const tasksByQuadrant = { 1: [], 2: [], 3: [], 4: [] };
+            result.data.forEach(task => {
+                if (tasksByQuadrant[task.quadrant]) {
+                    tasksByQuadrant[task.quadrant].push(task);
+                }
+            });
+
+            // 渲染每个象限的任务
+            for (let quadrant = 1; quadrant <= 4; quadrant++) {
+                this.renderQuadrantTasks(quadrant, tasksByQuadrant[quadrant]);
+            }
+
+            console.log(`✅ 待办事项加载成功，共 ${result.data.length} 个任务`);
+
+        } catch (error) {
+            console.error('❌ 加载待办事项失败:', error);
+            // 显示错误状态
+            for (let i = 1; i <= 4; i++) {
+                const taskList = document.getElementById(`quadrant-${i}-tasks`);
+                if (taskList) {
+                    taskList.innerHTML = '<li class="empty-state"><span class="empty-state-icon">⚠️</span>加载失败，请检查后端服务</li>';
+                }
+            }
+        }
+    }
+
+    renderQuadrantTasks(quadrant, tasks) {
+        const taskList = document.getElementById(`quadrant-${quadrant}-tasks`);
+        if (!taskList) return;
+
+        if (tasks.length === 0) {
+            taskList.innerHTML = `
+                <li class="empty-state">
+                    <span class="empty-state-icon">📝</span>
+                    暂无任务
+                </li>
+            `;
+            return;
+        }
+
+        taskList.innerHTML = '';
+        tasks.forEach(task => {
+            const taskItem = this.createTaskElement(task);
+            taskList.appendChild(taskItem);
+        });
+    }
+
+    createTaskElement(task) {
+        const li = document.createElement('li');
+
+        // 检查任务是否即将到期（3天内）
+        const isDueSoon = this.isTaskDueSoon(task.due_date);
+
+        li.className = `task-item ${task.status === 'completed' ? 'completed' : ''} ${isDueSoon ? 'due-soon' : ''}`;
+        li.dataset.taskId = task.id;
+
+        // 构建任务内容HTML
+        let taskHTML = `
+            <div class="task-content">
+                <input type="checkbox"
+                       class="task-checkbox"
+                       data-task-id="${task.id}"
+                       ${task.status === 'completed' ? 'checked' : ''}>
+                <div class="task-info">
+                    <div class="task-title">${this.escapeHtml(task.title)}</div>
+        `;
+
+        // 如果有关联客户，显示客户标签
+        if (task.company_name) {
+            taskHTML += `<div class="task-company">${this.escapeHtml(task.company_name)}</div>`;
+        }
+
+        taskHTML += `
+                </div>
+                <button class="task-delete-btn"
+                        data-task-id="${task.id}"
+                        title="删除任务">
+                    ×
+                </button>
+            </div>
+        `;
+
+        li.innerHTML = taskHTML;
+        return li;
+    }
+
+    escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // 2. 状态切换功能
+    async toggleTaskStatus(taskId) {
+        console.log(`🔄 切换任务状态: ${taskId}`);
+
+        try {
+            const response = await fetch(`/api/tasks/${taskId}/toggle`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) throw new Error('网络响应错误');
+
+            const result = await response.json();
+            if (result.status !== 'success') throw new Error(result.message);
+
+            // 更新界面样式和处理自动归档
+            const taskItem = document.querySelector(`[data-task-id="${taskId}"]`);
+            if (taskItem) {
+                const newStatus = result.data.new_status;
+                if (newStatus === 'completed') {
+                    // 已完成任务自动归档功能
+                    console.log(`📋 任务已完成，开始自动归档: ${taskId}`);
+
+                    // 添加完成动画效果
+                    taskItem.classList.add('completed');
+                    taskItem.style.transition = 'opacity 0.5s ease-out';
+                    taskItem.style.opacity = '0.5';
+
+                    // 延迟移除任务，让用户看到完成效果
+                    setTimeout(async () => {
+                        try {
+                            // 调用归档API
+                            const archiveResponse = await fetch(`/api/tasks/${taskId}/archive`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                }
+                            });
+
+                            if (archiveResponse.ok) {
+                                // 从界面中移除任务
+                                taskItem.remove();
+                                console.log(`✅ 任务已归档并从界面移除: ${taskId}`);
+                            } else {
+                                console.error('❌ 任务归档失败，保持在界面中');
+                                taskItem.style.opacity = '1'; // 恢复显示
+                            }
+                        } catch (error) {
+                            console.error('❌ 任务归档过程出错:', error);
+                            taskItem.style.opacity = '1'; // 恢复显示
+                        }
+                    }, 1000); // 1秒后执行归档
+                } else {
+                    taskItem.classList.remove('completed');
+                    taskItem.style.opacity = '1'; // 确保显示
+                }
+            }
+
+            console.log(`✅ 任务状态切换成功: ${result.data.new_status}`);
+
+        } catch (error) {
+            console.error('❌ 切换任务状态失败:', error);
+            // 恢复复选框状态
+            const checkbox = document.querySelector(`input[data-task-id="${taskId}"]`);
+            if (checkbox) {
+                checkbox.checked = !checkbox.checked;
+            }
+        }
+    }
+
+    // 3. 就地展开编辑区功能
+    async toggleTaskEditArea(taskItem) {
+        const taskId = taskItem.dataset.taskId;
+        let editArea = taskItem.querySelector('.task-edit-area');
+
+        // 关闭其他已展开的编辑区
+        document.querySelectorAll('.task-edit-area').forEach(area => {
+            const parentItem = area.closest('.task-item');
+            if (parentItem !== taskItem) {
+                area.remove();
+            }
+        });
+
+        // 如果当前任务已展开，则关闭
+        if (editArea) {
+            editArea.remove();
+            return;
+        }
+
+        // 创建并展开编辑区
+        try {
+            // 获取任务详细信息
+            const response = await fetch(`/api/tasks/${taskId}`);
+            if (!response.ok) throw new Error('获取任务详情失败');
+
+            const result = await response.json();
+            if (result.status !== 'success') throw new Error(result.message);
+
+            const taskData = result.data;
+
+            // 创建编辑区HTML
+            editArea = document.createElement('div');
+            editArea.className = 'task-edit-area';
+
+            editArea.innerHTML = `
+                <div class="task-edit-form">
+                    <div class="form-group">
+                        <label class="form-label">具体事项</label>
+                        <textarea class="form-textarea"
+                                  data-task-id="${taskId}"
+                                  data-field="details"
+                                  placeholder="请输入详细的任务描述...">${this.escapeHtml(taskData.details || '')}</textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">截止日期</label>
+                            <input type="date"
+                                   class="form-input"
+                                   data-task-id="${taskId}"
+                                   data-field="due_date"
+                                   value="${taskData.due_date || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">关联客户</label>
+                            <select class="form-select"
+                                    data-task-id="${taskId}"
+                                    data-field="related_company_id">
+                                <option value="">-- 选择客户 --</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 插入到任务项下方
+            taskItem.appendChild(editArea);
+
+            // 填充客户下拉菜单
+            this.populateCompanySelect(editArea.querySelector('.form-select'), taskData.related_company_id);
+
+            // 聚焦到第一个输入框
+            setTimeout(() => {
+                const firstInput = editArea.querySelector('.form-textarea');
+                if (firstInput) firstInput.focus();
+            }, 100);
+
+        } catch (error) {
+            console.error('❌ 展开任务编辑区失败:', error);
+        }
+    }
+
+    populateCompanySelect(selectElement, selectedCompanyId) {
+        // 使用已加载的客户列表填充下拉菜单
+        const customerSelect = document.getElementById('customer-select');
+        if (customerSelect) {
+            // 复制客户选项
+            Array.from(customerSelect.options).forEach(option => {
+                if (option.value) {
+                    const newOption = document.createElement('option');
+                    newOption.value = option.value;
+                    newOption.textContent = option.textContent;
+                    if (option.value === selectedCompanyId) {
+                        newOption.selected = true;
+                    }
+                    selectElement.appendChild(newOption);
+                }
+            });
+        }
+    }
+
+    // 4. 自动保存功能
+    async autoSaveTask(taskId, editArea) {
+        console.log(`💾 自动保存任务数据: ${taskId}`);
+
+        // 收集所有字段的数据
+        const updateData = {};
+        const inputs = editArea.querySelectorAll('[data-field]');
+
+        inputs.forEach(input => {
+            const field = input.dataset.field;
+            updateData[field] = input.value;
+        });
+
+        try {
+            const response = await fetch(`/api/tasks/${taskId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(updateData)
+            });
+
+            if (!response.ok) throw new Error('网络响应错误');
+
+            const result = await response.json();
+            if (result.status !== 'success') throw new Error(result.message);
+
+            console.log('✅ 任务数据自动保存成功');
+
+        } catch (error) {
+            console.error('❌ 自动保存任务数据失败:', error);
+        }
+    }
+
+    // 5. 添加任务功能 - 精品优化版
+    showAddTaskModal(quadrant) {
+        const quadrantNames = {
+            '1': '重要且紧急',
+            '2': '重要但不紧急',
+            '3': '紧急但不重要',
+            '4': '既不重要也不紧急'
+        };
+
+        const quadrantName = quadrantNames[quadrant];
+
+        // 智能预设当前象限
+        this.currentAddTaskQuadrant = parseInt(quadrant);
+
+        // 动态设置模态框标题
+        const modalTitle = document.getElementById('modal-title');
+        if (modalTitle) {
+            modalTitle.textContent = `正在为【${quadrantName}】添加新任务`;
+        }
+
+        // 清空表单
+        this.resetAddTaskForm();
+
+        // 填充客户下拉菜单
+        this.populateModalCompanySelect();
+
+        // 显示模态框
+        const modal = document.getElementById('add-task-modal');
+        if (modal) {
+            modal.style.display = 'flex';
+            // 聚焦到标题输入框
+            setTimeout(() => {
+                const titleInput = document.getElementById('task-title-input');
+                if (titleInput) titleInput.focus();
+            }, 100);
+        }
+    }
+
+    closeAddTaskModal() {
+        const modal = document.getElementById('add-task-modal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+        // 清空表单
+        this.resetAddTaskForm();
+    }
+
+    resetAddTaskForm() {
+        const form = document.getElementById('add-task-form');
+        if (form) {
+            form.reset();
+        }
+    }
+
+    populateModalCompanySelect() {
+        const modalSelect = document.getElementById('task-company-input');
+        const customerSelect = document.getElementById('customer-select');
+
+        if (modalSelect && customerSelect) {
+            // 清空现有选项（保留第一个默认选项）
+            modalSelect.innerHTML = '<option value="">-- 选择客户 --</option>';
+
+            // 复制客户选项
+            Array.from(customerSelect.options).forEach(option => {
+                if (option.value) {
+                    const newOption = document.createElement('option');
+                    newOption.value = option.value;
+                    newOption.textContent = option.textContent;
+                    modalSelect.appendChild(newOption);
+                }
+            });
+        }
+    }
+
+    async submitAddTask() {
+        const titleInput = document.getElementById('task-title-input');
+        const detailsInput = document.getElementById('task-details-input');
+        const dueDateInput = document.getElementById('task-due-date-input');
+        const companyInput = document.getElementById('task-company-input');
+
+        if (!titleInput || !titleInput.value.trim()) {
+            alert('请输入任务标题');
+            return;
+        }
+
+        const taskData = {
+            title: titleInput.value.trim(),
+            quadrant: this.currentAddTaskQuadrant,
+            details: detailsInput ? detailsInput.value : '',
+            due_date: dueDateInput ? dueDateInput.value : '',
+            related_company_id: companyInput ? companyInput.value : null
+        };
+
+        try {
+            const response = await fetch('/api/tasks', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(taskData)
+            });
+
+            if (!response.ok) throw new Error('网络响应错误');
+
+            const result = await response.json();
+            if (result.status !== 'success') throw new Error(result.message);
+
+            console.log('✅ 任务创建成功');
+
+            // 关闭模态框
+            this.closeAddTaskModal();
+
+            // 重新加载任务列表
+            this.loadTasks();
+
+        } catch (error) {
+            console.error('❌ 创建任务失败:', error);
+            alert('创建任务失败，请稍后重试');
+        }
+    }
+
+    // 4. 任务删除功能
+    async deleteTask(taskId) {
+        console.log(`🗑️ 直接删除任务: ${taskId}`);
+
+        // 获取任务元素
+        const taskItem = document.querySelector(`[data-task-id="${taskId}"]`);
+
+        try {
+            // 调用删除API
+            const response = await fetch(`/api/tasks/${taskId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) throw new Error('网络响应错误');
+
+            const result = await response.json();
+            if (result.status !== 'success') throw new Error(result.message);
+
+            // 从界面中移除任务
+            if (taskItem) {
+                taskItem.style.transition = 'opacity 0.3s ease-out, transform 0.3s ease-out';
+                taskItem.style.opacity = '0';
+                taskItem.style.transform = 'translateX(-20px)';
+
+                setTimeout(() => {
+                    taskItem.remove();
+                    console.log(`✅ 任务已删除并从界面移除: ${taskId}`);
+                }, 300);
+            }
+
+        } catch (error) {
+            console.error('❌ 删除任务失败:', error);
+            alert('删除任务失败，请稍后重试');
+        }
+    }
+
+    // 5. 任务到期提醒功能
+    isTaskDueSoon(dueDate) {
+        if (!dueDate) return false;
+
+        try {
+            const today = new Date();
+            const due = new Date(dueDate);
+
+            // 计算天数差异
+            const timeDiff = due.getTime() - today.getTime();
+            const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+
+            // 如果在3天内（包含今天和过期任务）
+            return daysDiff <= 3;
+
+        } catch (error) {
+            console.error('❌ 解析任务到期日期失败:', error);
+            return false;
+        }
+    }
+
+}
+
+// =====================================================
+// 系统启动 - 实例化统一驾驶舱管理器
+// =====================================================
+console.log('🎯 启动企业服务系统前端控制器...');
+new UnifiedCockpitManager();

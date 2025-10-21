@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>计息模块驾驶舱布局测试</title>
+    
+    <!-- 引入必要的CSS -->
+    <style>
+        /* 基础变量定义 */
+        :root {
+            --container-xl: 1200px;
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --radius-sm: 0.25rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-full: 9999px;
+            --primary-color: #007bff;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --border-color: #dee2e6;
+            --white: #ffffff;
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            --shadow-md: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            --shadow-lg: 0 1rem 3rem rgba(0, 0, 0, 0.175);
+            --shadow-xl: 0 1.25rem 3rem rgba(0, 0, 0, 0.25);
+            --shadow-primary: 0 0.5rem 1rem rgba(102, 126, 234, 0.25);
+            --transition-base: all 0.2s ease-in-out;
+            --border-width-1: 1px;
+        }
+        
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: #f8f9fa;
+        }
+        
+        .container {
+            max-width: var(--container-xl);
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+        
+        /* 基础组件样式 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: 1px solid transparent;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: var(--transition-base);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-outline-secondary {
+            background-color: transparent;
+            border-color: var(--text-secondary);
+            color: var(--text-secondary);
+        }
+        
+        .btn-lg {
+            padding: var(--spacing-md) var(--spacing-lg);
+            font-size: 1.1rem;
+        }
+        
+        .card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .card h3 {
+            margin: 0 0 var(--spacing-md) 0;
+            color: var(--text-primary);
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+        
+        .form-control {
+            display: block;
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            font-size: 0.875rem;
+            line-height: 1.5;
+            color: var(--text-primary);
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            transition: var(--transition-base);
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+        
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: var(--spacing-xs);
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+        
+        .radio-group input[type="radio"] {
+            margin-right: var(--spacing-xs);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+    
+    <!-- 引入计息模块样式 -->
+    <link rel="stylesheet" href="modules/interest_engine/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-align: center; margin-bottom: 2rem; color: var(--primary-color);">
+            💰 计息模块驾驶舱布局测试
+        </h1>
+        
+        <!-- 计息模块容器 -->
+        <div id="interest-engine-container"></div>
+    </div>
+    
+    <!-- 引入计息模块脚本 -->
+    <script src="modules/interest_engine/main.js"></script>
+    
+    <script>
+        // 模拟客户数据
+        const mockCustomerData = {
+            name: "测试企业有限公司",
+            company_name: "测试企业有限公司"
+        };
+        
+        // 初始化计息模块
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.getElementById('interest-engine-container');
+            
+            // 创建全局变量以便模块访问
+            window.interestEngine = new InterestEngineModule();
+            window.interestEngine.init(container, mockCustomerData);
+            
+            console.log('✅ 计息模块驾驶舱布局测试页面已加载');
+        });
+    </script>
+</body>
+</html>

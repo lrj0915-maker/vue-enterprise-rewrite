@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贷后信息填写</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/customer/css/customer-style.css">
+</head>
+<body>
+    <!-- 客户填写容器 -->
+    <div class="customer-container">
+        <!-- 页面标题 -->
+        <div class="customer-header">
+            <h1 class="customer-title" id="company-title">企业贷后信息填写</h1>
+            <p class="customer-subtitle" id="period-subtitle">2025年9月月度监测报告</p>
+        </div>
+
+        <!-- 客户友好的填写说明 -->
+        <div class="customer-notice">
+            <div class="notice-icon">📋</div>
+            <div class="notice-content">
+                <h4>填写说明</h4>
+                <p>请如实填写贵公司本月经营数据，提交后我们将及时审核处理。如有疑问请联系您的客户经理。</p>
+                <ul>
+                    <li>带<span style="color: #dc3545;">*</span>号的项目为必填项</li>
+                    <li>金额单位为万元，请填写数字</li>
+                    <li>可以分次填写，系统会自动保存草稿</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 表单主体 -->
+        <div class="form-container">
+            <form id="customer-report-form">
+                
+                <!-- 📊 月度监测数据填报 -->
+                <div class="form-section" id="monthly-section">
+                    <div class="section-header">
+                        <h3>📊 月度监测数据填报</h3>
+                        <span class="section-badge">必填8项</span>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <!-- 月度8项必填数据 -->
+                        <div class="form-group">
+                            <label class="form-label required">
+                                1. 📈 本月新签订单 <span class="required-mark">*</span>
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="sales_revenue" name="sales_revenue" 
+                                       class="form-input" placeholder="0" step="0.01" min="0" required>
+                                <span class="unit">万元</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">
+                                2. 💰 本月实际回款 <span class="required-mark">*</span>
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="actual_collection" name="actual_collection" 
+                                       class="form-input" placeholder="0" step="0.01" min="0" required>
+                                <span class="unit">万元</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">
+                                3. 📋 月末在手订单 <span class="required-mark">*</span>
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="order_backlog" name="order_backlog" 
+                                       class="form-input" placeholder="0" step="0.01" min="0" required>
+                                <span class="unit">万元</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">
+                                4. 🏦 月末货币资金 <span class="required-mark">*</span>
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="bank_cash" name="bank_cash" 
+                                       class="form-input" placeholder="0" step="0.01" min="0" required>
+                                <span class="unit">万元</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">
+                                5. 📊 月末应收账款 <span class="required-mark">*</span>
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="accounts_receivable" name="accounts_receivable" 
+                                       class="form-input" placeholder="0" step="0.01" min="0" required>
+                                <span class="unit">万元</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">
+                                6. 📋 月末应付账款 <span class="required-mark">*</span>
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="accounts_payable" name="accounts_payable" 
+                                       class="form-input" placeholder="0" step="0.01" min="0" required>
+                                <span class="unit">万元</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">
+                                7. 📦 月末存货 <span class="required-mark">*</span>
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="inventory" name="inventory" 
+                                       class="form-input" placeholder="0" step="0.01" min="0" required>
+                                <span class="unit">万元</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">
+                                8. ⚡ 本月用电量 <span class="required-mark">*</span>
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="electricity_usage" name="electricity_usage" 
+                                       class="form-input" placeholder="0" step="1" min="0" required>
+                                <span class="unit">度</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🏦 银行贷款信息管理 -->
+                <div class="form-section" id="bank-loans-section">
+                    <div class="section-header">
+                        <h3>🏦 银行贷款信息管理</h3>
+                        <span class="section-badge" id="bank-count">当前 0 笔</span>
+                    </div>
+                    
+                    <div class="bank-loans-container">
+                        <div class="empty-state" id="bank-empty-state">
+                            <div class="empty-icon">🏦</div>
+                            <p>暂无银行贷款数据</p>
+                            <p style="font-size: 14px; color: #6c757d;">请点击"新增银行"按钮添加银行贷款明细</p>
+                        </div>
+                        
+                        <div class="bank-loans-list" id="bank-loans-list">
+                            <!-- 银行贷款项目将在这里动态添加 -->
+                        </div>
+                        
+                        <button type="button" class="btn btn-outline add-bank-btn" id="add-bank-btn">
+                            ➕ 新增银行
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 📈 季度补充数据 -->
+                <div class="form-section" id="quarterly-section" style="display: none;">
+                    <div class="section-header">
+                        <h3>📈 季度补充数据</h3>
+                        <span class="section-badge">财务6项</span>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                1. 💰 本季度营业收入
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="quarterly_revenue" name="quarterly_revenue" 
+                                       class="form-input" placeholder="0" step="0.01" min="0">
+                                <span class="unit">万元</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                2. 📉 本季度营业成本
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="quarterly_cost" name="quarterly_cost" 
+                                       class="form-input" placeholder="0" step="0.01" min="0">
+                                <span class="unit">万元</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                3. 📊 本季度净利润
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="quarterly_profit" name="quarterly_profit" 
+                                       class="form-input" placeholder="0" step="0.01">
+                                <span class="unit">万元</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                4. 🏢 季末总资产
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="total_assets" name="total_assets" 
+                                       class="form-input" placeholder="0" step="0.01" min="0">
+                                <span class="unit">万元</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                5. 💎 季末净资产
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="net_assets" name="net_assets" 
+                                       class="form-input" placeholder="0" step="0.01">
+                                <span class="unit">万元</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                6. 💧 经营性现金流净额
+                            </label>
+                            <div class="input-with-unit">
+                                <input type="number" id="operating_cash_flow" name="operating_cash_flow" 
+                                       class="form-input" placeholder="0" step="0.01">
+                                <span class="unit">万元</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🔗 供应链集中度录入 -->
+                <div class="form-section" id="supply-chain-section" style="display: none;">
+                    <div class="section-header">
+                        <h3>🔗 供应链集中度录入</h3>
+                        <span class="section-badge">Top5数据</span>
+                    </div>
+                    
+                    <!-- 应收Top5 -->
+                    <div class="top5-subsection">
+                        <h4>📋 应收Top5</h4>
+                        <div class="top5-table-container">
+                            <table class="top5-table" id="receivables-top5-table">
+                                <thead>
+                                    <tr>
+                                        <th>客户名称</th>
+                                        <th>金额(万元)</th>
+                                        <th>关联方</th>
+                                        <th>账龄</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- 应收Top5项目 -->
+                                </tbody>
+                            </table>
+                            <button type="button" class="btn btn-outline add-receivable-btn">+ 新增</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 应付Top5 -->
+                    <div class="top5-subsection">
+                        <h4>📋 应付Top5</h4>
+                        <div class="top5-table-container">
+                            <table class="top5-table" id="payables-top5-table">
+                                <thead>
+                                    <tr>
+                                        <th>供应商名称</th>
+                                        <th>金额(万元)</th>
+                                        <th>关联方</th>
+                                        <th>付款条款</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- 应付Top5项目 -->
+                                </tbody>
+                            </table>
+                            <button type="button" class="btn btn-outline add-payable-btn">+ 新增</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 提交区域 -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="save-draft-btn">
+                        📝 保存草稿
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submit-report-btn">
+                        📤 提交报告
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 加载提示 -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>正在处理中...</p>
+        </div>
+    </div>
+
+    <script src="/customer/js/customer-report.js"></script>
+</body>
+</html>

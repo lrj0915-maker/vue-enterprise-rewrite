@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Test - Customer List Loading</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        #results { margin-top: 20px; }
+        select { width: 300px; padding: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Customer List Loading Debug Test</h1>
+    
+    <div class="test-section">
+        <h2>Test 1: Direct API Call</h2>
+        <button onclick="testDirectAPI()">Test /api/companies/list</button>
+        <div id="api-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 2: Customer Select Dropdown</h2>
+        <select id="customer-select">
+            <option value="">Loading...</option>
+        </select>
+        <button onclick="loadCustomersIntoSelect()">Load Customers</button>
+        <div id="select-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 3: Network and Console Logs</h2>
+        <div id="console-logs"></div>
+    </div>
+
+    <script>
+        // Capture console logs
+        const originalLog = console.log;
+        const originalError = console.error;
+        const logs = [];
+        
+        console.log = function(...args) {
+            logs.push({type: 'log', message: args.join(' ')});
+            updateConsoleLogs();
+            originalLog.apply(console, args);
+        };
+        
+        console.error = function(...args) {
+            logs.push({type: 'error', message: args.join(' ')});
+            updateConsoleLogs();
+            originalError.apply(console, args);
+        };
+        
+        function updateConsoleLogs() {
+            const container = document.getElementById('console-logs');
+            container.innerHTML = logs.map(log => 
+                `<div class="${log.type}">[${log.type.toUpperCase()}] ${log.message}</div>`
+            ).join('');
+        }
+        
+        async function testDirectAPI() {
+            const resultDiv = document.getElementById('api-result');
+            resultDiv.innerHTML = '<div class="info">Testing API...</div>';
+            
+            try {
+                console.log('Testing direct API call to /api/companies/list');
+                const response = await fetch('/api/companies/list');
+                console.log('Response status:', response.status);
+                console.log('Response headers:', [...response.headers.entries()]);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                resultDiv.innerHTML = `
+                    <div class="success">✅ API Call Successful</div>
+                    <div>Status: ${data.status}</div>
+                    <div>Message: ${data.message}</div>
+                    <div>Companies Count: ${data.data ? data.data.length : 0}</div>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                console.error('API test failed:', error);
+                resultDiv.innerHTML = `
+                    <div class="error">❌ API Call Failed</div>
+                    <div>Error: ${error.message}</div>
+                `;
+            }
+        }
+        
+        async function loadCustomersIntoSelect() {
+            const select = document.getElementById('customer-select');
+            const resultDiv = document.getElementById('select-result');
+            
+            select.innerHTML = '<option value="">Loading...</option>';
+            resultDiv.innerHTML = '<div class="info">Loading customers into select...</div>';
+            
+            try {
+                console.log('Loading customers into select dropdown');
+                const response = await fetch('/api/companies/list');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                console.log('Received data for select:', result);
+                
+                if (result.status !== 'success') {
+                    throw new Error(result.message || 'API returned error status');
+                }
+                
+                // Clear and populate select
+                select.innerHTML = '<option value="">-- 请选择客户 --</option>';
+                
+                if (result.data && Array.isArray(result.data)) {
+                    result.data.forEach(company => {
+                        const option = document.createElement('option');
+                        option.value = company.id;
+                        option.textContent = company.company_name;
+                        select.appendChild(option);
+                        console.log('Added option:', company.company_name);
+                    });
+                    
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ Successfully loaded ${result.data.length} customers</div>
+                    `;
+                } else {
+                    throw new Error('No data array in response');
+                }
+                
+            } catch (error) {
+                console.error('Failed to load customers into select:', error);
+                select.innerHTML = '<option value="">❌ Failed to load customers</option>';
+                resultDiv.innerHTML = `
+                    <div class="error">❌ Failed to load customers</div>
+                    <div>Error: ${error.message}</div>
+                `;
+            }
+        }
+        
+        // Auto-run tests on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Debug page loaded, running automatic tests...');
+            testDirectAPI();
+            setTimeout(() => loadCustomersIntoSelect(), 1000);
+        });
+    </script>
+</body>
+</html>

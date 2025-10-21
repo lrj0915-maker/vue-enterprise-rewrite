@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>统一设计系统测试页面</title>
+    <!-- 新的统一设计系统 -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        /* 测试页面样式 */
+        .test-section {
+            margin-bottom: var(--spacing-2xl);
+        }
+        .test-title {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: var(--spacing-sm);
+            margin-bottom: var(--spacing-lg);
+        }
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+        }
+        .color-swatch {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: inline-block;
+            margin-right: var(--spacing-sm);
+            border: var(--border-base);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header style="text-align: center; margin: var(--spacing-2xl) 0;">
+            <h1 style="color: var(--white); text-shadow: 0 2px 4px rgba(0,0,0,0.3);">
+                🎨 统一设计系统测试
+            </h1>
+            <p style="color: rgba(255,255,255,0.9); font-size: var(--font-lg);">
+                验证利息计算模块与银企直联模块的风格统一性
+            </p>
+        </header>
+
+        <!-- 色彩系统测试 -->
+        <section class="test-section">
+            <h2 class="test-title">🎨 色彩系统</h2>
+            <div class="card">
+                <h3>主色调</h3>
+                <div style="display: flex; gap: var(--spacing-md); align-items: center; margin-bottom: var(--spacing-lg);">
+                    <div class="color-swatch" style="background: var(--primary-color);"></div>
+                    <span>主色 (--primary-color)</span>
+                </div>
+                <div style="display: flex; gap: var(--spacing-md); align-items: center; margin-bottom: var(--spacing-lg);">
+                    <div class="color-swatch" style="background: var(--primary-gradient);"></div>
+                    <span>主渐变 (--primary-gradient)</span>
+                </div>
+                
+                <h3>功能色彩</h3>
+                <div class="demo-grid">
+                    <div style="display: flex; gap: var(--spacing-md); align-items: center;">
+                        <div class="color-swatch" style="background: var(--success-color);"></div>
+                        <span>成功色</span>
+                    </div>
+                    <div style="display: flex; gap: var(--spacing-md); align-items: center;">
+                        <div class="color-swatch" style="background: var(--warning-color);"></div>
+                        <span>警告色</span>
+                    </div>
+                    <div style="display: flex; gap: var(--spacing-md); align-items: center;">
+                        <div class="color-swatch" style="background: var(--danger-color);"></div>
+                        <span>危险色</span>
+                    </div>
+                    <div style="display: flex; gap: var(--spacing-md); align-items: center;">
+                        <div class="color-swatch" style="background: var(--info-color);"></div>
+                        <span>信息色</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 按钮系统测试 -->
+        <section class="test-section">
+            <h2 class="test-title">🔘 按钮系统</h2>
+            <div class="card">
+                <h3>基础按钮</h3>
+                <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap; margin-bottom: var(--spacing-lg);">
+                    <button class="btn btn-primary">主要按钮</button>
+                    <button class="btn btn-secondary">次要按钮</button>
+                    <button class="btn btn-success">成功按钮</button>
+                    <button class="btn btn-warning">警告按钮</button>
+                    <button class="btn btn-danger">危险按钮</button>
+                    <button class="btn btn-info">信息按钮</button>
+                </div>
+
+                <h3>轮廓按钮</h3>
+                <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap; margin-bottom: var(--spacing-lg);">
+                    <button class="btn btn-outline-primary">主要轮廓</button>
+                    <button class="btn btn-outline-secondary">次要轮廓</button>
+                    <button class="btn btn-outline-success">成功轮廓</button>
+                    <button class="btn btn-outline-danger">危险轮廓</button>
+                </div>
+
+                <h3>按钮尺寸</h3>
+                <div style="display: flex; gap: var(--spacing-md); align-items: center; flex-wrap: wrap;">
+                    <button class="btn btn-primary btn-sm">小按钮</button>
+                    <button class="btn btn-primary">普通按钮</button>
+                    <button class="btn btn-primary btn-lg">大按钮</button>
+                    <button class="btn btn-primary btn-xl">特大按钮</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 表单系统测试 -->
+        <section class="test-section">
+            <h2 class="test-title">📝 表单系统</h2>
+            <div class="card">
+                <div class="form-row">
+                    <div class="form-group col-2">
+                        <label class="form-label">姓名</label>
+                        <input type="text" class="form-control" placeholder="请输入姓名" value="张三">
+                    </div>
+                    <div class="form-group col-2">
+                        <label class="form-label">邮箱</label>
+                        <input type="email" class="form-control" placeholder="请输入邮箱">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">利率模式</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="rate" value="fixed" checked>
+                            固定利率
+                        </label>
+                        <label>
+                            <input type="radio" name="rate" value="lpr">
+                            LPR+点差
+                        </label>
+                        <label>
+                            <input type="radio" name="rate" value="floating">
+                            浮动利率
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">备注</label>
+                    <textarea class="form-control" rows="3" placeholder="请输入备注信息..."></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- 提示框系统测试 -->
+        <section class="test-section">
+            <h2 class="test-title">⚠️ 提示框系统</h2>
+            <div class="demo-grid">
+                <div class="alert alert-primary">
+                    <h6>信息提示</h6>
+                    这是一条主要信息提示内容。
+                </div>
+                <div class="alert alert-success">
+                    <h6>成功提示</h6>
+                    操作已成功完成！
+                </div>
+                <div class="alert alert-warning">
+                    <h6>警告提示</h6>
+                    请注意检查相关设置。
+                </div>
+                <div class="alert alert-danger">
+                    <h6>错误提示</h6>
+                    操作失败，请重试。
+                </div>
+            </div>
+        </section>
+
+        <!-- 徽章系统测试 -->
+        <section class="test-section">
+            <h2 class="test-title">🏷️ 徽章系统</h2>
+            <div class="card">
+                <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap;">
+                    <span class="badge badge-primary">主要</span>
+                    <span class="badge badge-secondary">次要</span>
+                    <span class="badge badge-success">成功</span>
+                    <span class="badge badge-warning">警告</span>
+                    <span class="badge badge-danger">危险</span>
+                    <span class="badge badge-info">信息</span>
+                    <span class="badge badge-light">浅色</span>
+                    <span class="badge badge-dark">深色</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 模块头部测试 -->
+        <section class="test-section">
+            <h2 class="test-title">📋 模块头部</h2>
+            <div class="module-header">
+                <div>
+                    <h2 class="module-title">
+                        <span class="module-icon">🧮</span>
+                        利息计算引擎
+                    </h2>
+                    <p class="module-subtitle">统一风格的模块头部设计</p>
+                </div>
+                <div class="module-toolbar">
+                    <div class="toolbar-group">
+                        <span class="toolbar-label">🔧 工具</span>
+                        <button class="btn btn-outline-light btn-sm">
+                            <span>📤</span> 导出
+                        </button>
+                        <button class="btn btn-outline-light btn-sm">
+                            <span>🔄</span> 刷新
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 表格测试 -->
+        <section class="test-section">
+            <h2 class="test-title">📊 表格系统</h2>
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>参与行</th>
+                                <th>本金（元）</th>
+                                <th>利率</th>
+                                <th>利息（元）</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>中国银行</td>
+                                <td>1,000,000.00</td>
+                                <td>4.35%</td>
+                                <td>43,500.00</td>
+                                <td><span class="badge badge-success">已完成</span></td>
+                            </tr>
+                            <tr>
+                                <td>工商银行</td>
+                                <td>2,000,000.00</td>
+                                <td>4.50%</td>
+                                <td>90,000.00</td>
+                                <td><span class="badge badge-warning">处理中</span></td>
+                            </tr>
+                            <tr>
+                                <td>建设银行</td>
+                                <td>1,500,000.00</td>
+                                <td>4.25%</td>
+                                <td>63,750.00</td>
+                                <td><span class="badge badge-primary">待处理</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 响应式测试说明 -->
+        <section class="test-section">
+            <h2 class="test-title">📱 响应式测试说明</h2>
+            <div class="card">
+                <div class="alert alert-info">
+                    <h6>响应式断点</h6>
+                    <ul style="margin: var(--spacing-sm) 0; padding-left: var(--spacing-lg);">
+                        <li>小屏幕 (sm): 576px</li>
+                        <li>中等屏幕 (md): 768px</li>
+                        <li>大屏幕 (lg): 992px</li>
+                        <li>超大屏幕 (xl): 1200px</li>
+                        <li>超超大屏幕 (2xl): 1400px</li>
+                    </ul>
+                    <p>请调整浏览器窗口大小来测试响应式效果。</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // 简单的交互测试
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('✅ 统一设计系统测试页面已加载');
+            console.log('📐 当前视口宽度:', window.innerWidth + 'px');
+            
+            // 测试按钮点击效果
+            document.querySelectorAll('.btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('🔘 按钮被点击:', this.textContent.trim());
+                });
+            });
+        });
+
+        // 响应式测试
+        window.addEventListener('resize', function() {
+            console.log('📱 视口大小变化:', window.innerWidth + 'px');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+/**
+ * 利息计算引擎模块样式
+ * 与现有模块风格保持一致
+ */
+
+.interest-engine-module {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* 模块头部样式 */
+.module-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 8px;
+    color: white;
+}
+
+.module-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.module-subtitle {
+    margin: 5px 0 0 0;
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+/* 卡片样式 */
+.card {
+    background: white;
+    border: 1px solid #e3e6f0;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    padding: 20px;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+}
+
+.card h3 {
+    margin: 0 0 15px 0;
+    color: #5a5c69;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* 表单布局 */
+.form-section {
+    margin-bottom: 20px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 15px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #5a5c69;
+}
+
+.form-control {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #d1d3e2;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+/* 单选框组样式 */
+.radio-group {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.radio-group input[type="radio"] {
+    margin-right: 5px;
+}
+
+.radio-group label {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+/* 只读提示样式 */
+.readonly-hint {
+    background: #f8f9fc;
+    border: 1px solid #e3e6f0;
+    border-radius: 4px;
+    padding: 10px 15px;
+    margin: 10px 0;
+    font-size: 14px;
+    color: #5a5c69;
+}
+
+/* 按钮样式 */
+.btn {
+    display: inline-block;
+    padding: 8px 16px;
+    margin-right: 8px;
+    font-size: 14px;
+    font-weight: 400;
+    text-align: center;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+}
+
+.btn-primary {
+    color: white;
+    background-color: #4e73df;
+    border-color: #4e73df;
+}
+
+.btn-primary:hover {
+    background-color: #2e59d9;
+    border-color: #2653d4;
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-outline-primary {
+    color: #4e73df;
+    background-color: transparent;
+    border-color: #4e73df;
+}
+
+.btn-outline-primary:hover {
+    color: white;
+    background-color: #4e73df;
+}
+
+.btn-outline-secondary {
+    color: #6c757d;
+    background-color: transparent;
+    border-color: #6c757d;
+}
+
+.btn-outline-secondary:hover {
+    color: white;
+    background-color: #6c757d;
+}
+
+.btn-lg {
+    padding: 12px 24px;
+    font-size: 16px;
+}
+
+.btn-sm {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+/* 下拉菜单样式 */
+.dropdown-menu {
+    min-width: 160px;
+    padding: 5px 0;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 4px;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+}
+
+.dropdown-item {
+    display: block;
+    width: 100%;
+    padding: 6px 20px;
+    clear: both;
+    font-weight: 400;
+    color: #212529;
+    text-decoration: none;
+    white-space: nowrap;
+    border: 0;
+    background-color: transparent;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+}
+
+/* 状态标识样式 */
+.field-status {
+    margin-left: 10px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.25em 0.4em;
+    font-size: 0.75em;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.25rem;
+}
+
+.badge-primary {
+    color: white;
+    background-color: #007bff;
+}
+
+.badge-warning {
+    color: #212529;
+    background-color: #ffc107;
+}
+
+/* 自动保存状态 */
+.auto-save-status {
+    padding: 8px 12px;
+    background: #d4edda;
+    border: 1px solid #c3e6cb;
+    border-radius: 4px;
+    color: #155724;
+    font-size: 14px;
+}
+
+/* 校验错误样式 */
+.validation-errors {
+    margin-top: 15px;
+}
+
+.alert {
+    padding: 12px 20px;
+    margin-bottom: 20px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+}
+
+.alert-danger {
+    color: #721c24;
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
+}
+
+.alert h6 {
+    margin: 0 0 8px 0;
+    font-weight: 600;
+}
+
+/* 参与行表格样式 */
+.participants-table,
+.repayments-table {
+    border: 1px solid #e3e6f0;
+    border-radius: 4px;
+    margin: 10px 0;
+}
+
+.table-header {
+    display: grid;
+    grid-template-columns: 2fr 2fr 1fr;
+    background: #f8f9fc;
+    border-bottom: 1px solid #e3e6f0;
+    padding: 10px 15px;
+    font-weight: 600;
+    color: #5a5c69;
+}
+
+.participants-summary {
+    display: grid;
+    grid-template-columns: 2fr 2fr 1fr;
+    background: #f8f9fc;
+    border-top: 1px solid #e3e6f0;
+    padding: 10px 15px;
+    font-weight: 600;
+}
+
+/* 自定义日期列表样式 */
+#custom-dates-list {
+    border: 1px solid #e3e6f0;
+    border-radius: 4px;
+    min-height: 60px;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+/* 结果展示样式 */
+.result-summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 8px;
+}
+
+.summary-title {
+    font-size: 14px;
+    opacity: 0.9;
+    margin-bottom: 8px;
+}
+
+.summary-value {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.results-tables {
+    margin-top: 20px;
+}
+
+.participant-results {
+    margin-bottom: 30px;
+}
+
+.participant-results h4 {
+    color: #5a5c69;
+    border-bottom: 2px solid #e3e6f0;
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+}
+
+.table th,
+.table td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e3e6f0;
+    font-size: 13px;
+}
+
+.table th {
+    background: #f8f9fc;
+    font-weight: 600;
+    color: #5a5c69;
+}
+
+.table-striped tbody tr:nth-child(odd) {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* 响应式布局 */
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .radio-group {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .result-summary-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .table-header,
+    .participants-summary {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+    
+    .table-header span,
+    .participants-summary span {
+        padding: 5px 0;
+    }
+}

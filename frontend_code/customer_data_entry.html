@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贷后监测数据填写</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #4299e1;
+        }
+        
+        .header h1 {
+            color: #2d3748;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .company-info {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #cbd5e0;
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #4a5568;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+        }
+        
+        .required {
+            color: #e53e3e;
+        }
+        
+        .submit-button {
+            width: 100%;
+            padding: 15px;
+            background: #4299e1;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .submit-button:hover {
+            background: #3182ce;
+        }
+        
+        .submit-button:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+        
+        .status-message {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .status-success {
+            background: #c6f6d5;
+            color: #2f855a;
+            border: 1px solid #9ae6b4;
+        }
+        
+        .status-error {
+            background: #fed7d7;
+            color: #c53030;
+            border: 1px solid #fc8181;
+        }
+        
+        .table-section {
+            margin-top: 20px;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .table th, .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .table th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .table input, .table select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+        }
+        
+        .add-row-btn {
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .add-row-btn:hover {
+            background: #38a169;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .form-group {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏦 贷后监测数据填写</h1>
+            <div class="company-info">
+                <strong>企业名称：</strong><span id="company-name">加载中...</span><br>
+                <strong>填写期间：</strong><span id="current-period">加载中...</span>
+            </div>
+        </div>
+
+        <div id="status-message" class="status-message"></div>
+
+        <form id="data-form">
+            <!-- 月度基础数据 -->
+            <div class="form-section">
+                <div class="section-title">📊 月度基础数据</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sales_revenue">本月销售收入 <span class="required">*</span></label>
+                        <input type="number" id="sales_revenue" name="sales_revenue" step="0.01" placeholder="万元" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="repayments">本月回款金额 <span class="required">*</span></label>
+                        <input type="number" id="repayments" name="repayments" step="0.01" placeholder="万元" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="order_backlog">订单积压金额</label>
+                        <input type="number" id="order_backlog" name="order_backlog" step="0.01" placeholder="万元">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bank_cash">月末银行现金 <span class="required">*</span></label>
+                        <input type="number" id="bank_cash" name="bank_cash" step="0.01" placeholder="万元" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ar_end">月末应收账款 <span class="required">*</span></label>
+                        <input type="number" id="ar_end" name="ar_end" step="0.01" placeholder="万元" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ap_end">月末应付账款 <span class="required">*</span></label>
+                        <input type="number" id="ap_end" name="ap_end" step="0.01" placeholder="万元" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="inv_end">月末库存金额</label>
+                        <input type="number" id="inv_end" name="inv_end" step="0.01" placeholder="万元">
+                    </div>
+                    <div class="form-group">
+                        <label for="power_kwh">本月用电量</label>
+                        <input type="number" id="power_kwh" name="power_kwh" step="1" placeholder="千瓦时">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 季度补充数据 (仅季末月份显示) -->
+            <div id="quarterly-section" class="form-section" style="display: none;">
+                <div class="section-title">📈 季度补充数据</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quarterly_revenue">本季度营业收入</label>
+                        <input type="number" id="quarterly_revenue" name="quarterly_revenue" step="0.01" placeholder="万元">
+                    </div>
+                    <div class="form-group">
+                        <label for="quarterly_cost">本季度营业成本</label>
+                        <input type="number" id="quarterly_cost" name="quarterly_cost" step="0.01" placeholder="万元">
+                    </div>
+                    <div class="form-group">
+                        <label for="quarterly_profit">本季度净利润</label>
+                        <input type="number" id="quarterly_profit" name="quarterly_profit" step="0.01" placeholder="万元">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quarterly_total_assets">季末总资产</label>
+                        <input type="number" id="quarterly_total_assets" name="quarterly_total_assets" step="0.01" placeholder="万元">
+                    </div>
+                    <div class="form-group">
+                        <label for="quarterly_net_assets">季末净资产</label>
+                        <input type="number" id="quarterly_net_assets" name="quarterly_net_assets" step="0.01" placeholder="万元">
+                    </div>
+                    <div class="form-group">
+                        <label for="quarterly_cash_flow">本季度经营性现金流净额</label>
+                        <input type="number" id="quarterly_cash_flow" name="quarterly_cash_flow" step="0.01" placeholder="万元">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 银行贷款明细 -->
+            <div class="form-section">
+                <div class="section-title">🏛️ 银行贷款明细</div>
+                <div class="table-section">
+                    <table class="table" id="bank-loans-table">
+                        <thead>
+                            <tr>
+                                <th>银行名称</th>
+                                <th>贷款余额(万元)</th>
+                                <th>到期日期</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bank-loans-tbody">
+                            <!-- 银行贷款行将动态添加 -->
+                        </tbody>
+                    </table>
+                    <button type="button" class="add-row-btn" onclick="addBankLoanRow()">+ 添加贷款</button>
+                </div>
+            </div>
+
+            <!-- 提交按钮 -->
+            <button type="submit" class="submit-button" id="submit-btn">
+                📤 提交贷后监测数据
+            </button>
+        </form>
+    </div>
+
+    <script>
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            // 从URL获取公司和token信息
+            const pathParts = window.location.pathname.split('/');
+            const companyId = pathParts[2];
+            const token = pathParts[3];
+            
+            if (!companyId || !token) {
+                showMessage('无效的访问链接', 'error');
+                return;
+            }
+            
+            // 保存到全局变量
+            window.companyId = companyId;
+            window.token = token;
+            
+            // 加载公司信息
+            loadCompanyInfo(companyId, token);
+            
+            // 判断是否显示季度数据
+            checkQuarterlyData();
+            
+            // 添加初始银行贷款行
+            addBankLoanRow();
+        }
+
+        async function loadCompanyInfo(companyId, token) {
+            try {
+                const response = await fetch(`/api/customer-form/${companyId}/${token}`);
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    document.getElementById('company-name').textContent = result.data.company_name;
+                    document.getElementById('current-period').textContent = result.data.current_period;
+                    
+                    // 预填充已有数据
+                    if (result.data.existing_data) {
+                        populateForm(result.data.existing_data);
+                    }
+                } else {
+                    showMessage('加载公司信息失败: ' + result.message, 'error');
+                }
+            } catch (error) {
+                showMessage('网络错误，请稍后重试', 'error');
+                console.error('Error loading company info:', error);
+            }
+        }
+
+        function checkQuarterlyData() {
+            const currentMonth = new Date().getMonth() + 1;
+            if ([3, 6, 9, 12].includes(currentMonth)) {
+                document.getElementById('quarterly-section').style.display = 'block';
+            }
+        }
+
+        function addBankLoanRow() {
+            const tbody = document.getElementById('bank-loans-tbody');
+            const rowIndex = tbody.children.length;
+            
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><input type="text" name="bank_loans[${rowIndex}][bank_name]" placeholder="银行名称" required></td>
+                <td><input type="number" name="bank_loans[${rowIndex}][loan_balance]" step="0.01" placeholder="0.00" required></td>
+                <td><input type="date" name="bank_loans[${rowIndex}][maturity_date]" required></td>
+                <td><button type="button" onclick="removeRow(this)" style="background: #e53e3e; color: white; border: none; padding: 5px 10px; border-radius: 4px;">删除</button></td>
+            `;
+            tbody.appendChild(row);
+        }
+
+        function removeRow(button) {
+            button.closest('tr').remove();
+        }
+
+        function populateForm(data) {
+            // 填充基础数据
+            Object.keys(data).forEach(key => {
+                const input = document.getElementById(key);
+                if (input && data[key] !== null) {
+                    input.value = data[key];
+                }
+            });
+        }
+
+        // 表单提交
+        document.getElementById('data-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '正在提交...';
+            
+            try {
+                const formData = new FormData(this);
+                const data = {
+                    company_id: window.companyId,
+                    token: window.token,
+                    period: new Date().toISOString().slice(0, 7), // YYYY-MM
+                    data: Object.fromEntries(formData)
+                };
+                
+                const response = await fetch('/api/customer-form/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    showMessage('数据提交成功！感谢您的配合。', 'success');
+                    this.reset();
+                } else {
+                    showMessage('提交失败: ' + result.message, 'error');
+                }
+            } catch (error) {
+                showMessage('网络错误，请稍后重试', 'error');
+                console.error('Submit error:', error);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '📤 提交贷后监测数据';
+            }
+        });
+
+        function showMessage(message, type) {
+            const messageEl = document.getElementById('status-message');
+            messageEl.textContent = message;
+            messageEl.className = `status-message status-${type}`;
+            messageEl.style.display = 'block';
+            
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

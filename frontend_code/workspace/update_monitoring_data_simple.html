@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>更新监控数据 - 企业服务数据库</title>
+    <style>
+        /* 重置基础样式 */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f8f9fa;
+            color: #2d3748;
+            line-height: 1.6;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部信息栏 */
+        .top-info-bar {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 16px 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .company-info {
+            display: flex;
+            gap: 30px;
+            font-size: 14px;
+        }
+
+        .info-item {
+            display: flex;
+            gap: 8px;
+        }
+
+        .info-label {
+            color: #718096;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* 卡片通用样式 */
+        .card-section {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        /* 表单网格 */
+        .data-grid {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .data-grid-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .data-grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .data-grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        /* 输入组 */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 4px;
+        }
+
+        .input-required {
+            color: #e53e3e;
+        }
+
+        .form-input {
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+            background: #ffffff;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3182ce;
+            box-shadow: 0 0 0 1px #3182ce;
+        }
+
+        /* 表格样式 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 8px 12px;
+            text-align: left;
+            border: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background-color: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .data-table td input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            padding: 4px;
+        }
+
+        .data-table td input:focus {
+            background: #f7fafc;
+            outline: 1px solid #3182ce;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-primary {
+            background: #3182ce;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2c5aa0;
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #f7fafc;
+        }
+
+        .btn-success {
+            background: #38a169;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #2f855a;
+        }
+
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            background: #c53030;
+        }
+
+        /* 底部操作区域 */
+        .bottom-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 20px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .data-grid-2,
+            .data-grid-3,
+            .data-grid-4 {
+                grid-template-columns: 1fr;
+            }
+            
+            .company-info {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .action-bar {
+                flex-direction: column;
+            }
+            
+            .data-table {
+                font-size: 12px;
+            }
+            
+            .data-table th,
+            .data-table td {
+                padding: 6px 8px;
+            }
+        }
+
+        /* 消息提示 */
+        .message {
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .message.success {
+            background: #c6f6d5;
+            border: 1px solid #9ae6b4;
+            color: #276749;
+        }
+
+        .message.error {
+            background: #fed7d7;
+            border: 1px solid #feb2b2;
+            color: #c53030;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部信息栏 -->
+        <div class="top-info-bar">
+            <div class="company-info">
+                <div class="info-item">
+                    <span class="info-label">企业名称：</span>
+                    <span class="info-value" id="company-name">加载中...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">更新时间：</span>
+                    <span class="info-value" id="update-time">2025年09月24日</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">状态：</span>
+                    <span class="info-value">编辑中</span>
+                </div>
+            </div>
+            <div class="action-bar">
+                <button class="btn btn-secondary" onclick="returnToMain()">返回</button>
+            </div>
+        </div>
+
+        <!-- 消息提示 -->
+        <div id="success-message" class="message success">
+            数据保存成功！
+        </div>
+        <div id="error-message" class="message error">
+            数据保存失败，请重试！
+        </div>
+
+        <form id="monitoring-data-form">
+            <!-- 月度经营数据 -->
+            <div class="card-section">
+                <h3 class="section-title">月度经营数据</h3>
+                <div class="data-grid data-grid-4">
+                    <div class="input-group">
+                        <label class="input-label">营业收入 <span class="input-required">*</span></label>
+                        <input type="number" id="sales_revenue" class="form-input" step="0.01" placeholder="万元" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">新签订单 <span class="input-required">*</span></label>
+                        <input type="number" id="new_orders" class="form-input" step="0.01" placeholder="万元" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">用电量 <span class="input-required">*</span></label>
+                        <input type="number" id="elec_kwh" class="form-input" step="1" placeholder="千瓦时" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">用水量</label>
+                        <input type="number" id="water_usage" class="form-input" step="0.01" placeholder="吨">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">用气量</label>
+                        <input type="number" id="gas_usage" class="form-input" step="0.01" placeholder="立方米">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">员工人数</label>
+                        <input type="number" id="employee_count" class="form-input" step="1" placeholder="人">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 季度财务数据 -->
+            <div class="card-section">
+                <h3 class="section-title">季度财务数据</h3>
+                <div class="data-grid data-grid-3">
+                    <div class="input-group">
+                        <label class="input-label">期末现金</label>
+                        <input type="number" id="cash_end" class="form-input" step="0.01" placeholder="万元">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">期末存货</label>
+                        <input type="number" id="inv_end" class="form-input" step="0.01" placeholder="万元">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">应收账款</label>
+                        <input type="number" id="ar_end" class="form-input" step="0.01" placeholder="万元">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">应付账款</label>
+                        <input type="number" id="ap_end" class="form-input" step="0.01" placeholder="万元">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">季末总资产</label>
+                        <input type="number" id="quarterly_total_assets" class="form-input" step="0.01" placeholder="万元">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">季末净资产</label>
+                        <input type="number" id="quarterly_net_assets" class="form-input" step="0.01" placeholder="万元">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 银行授信 -->
+            <div class="card-section">
+                <h3 class="section-title">银行授信信息</h3>
+                <div style="margin-bottom: 12px;">
+                    <button type="button" class="btn btn-success" onclick="addBankLoan()">+ 添加银行</button>
+                </div>
+                <table class="data-table" id="bank-loans-table">
+                    <thead>
+                        <tr>
+                            <th>银行名称</th>
+                            <th>贷款类型</th>
+                            <th>授信额度（万元）</th>
+                            <th>已用额度（万元）</th>
+                            <th>利率（%）</th>
+                            <th>到期日</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bank-loans-tbody">
+                        <!-- 动态生成行 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 应收账款明细 -->
+            <div class="card-section">
+                <h3 class="section-title">应收账款明细（前10大）</h3>
+                <div style="margin-bottom: 12px;">
+                    <button type="button" class="btn btn-success" onclick="addReceivable()">+ 添加应收</button>
+                </div>
+                <table class="data-table" id="receivables-table">
+                    <thead>
+                        <tr>
+                            <th>客户名称</th>
+                            <th>金额（万元）</th>
+                            <th>到期日</th>
+                            <th>账龄（天）</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="receivables-tbody">
+                        <!-- 动态生成行 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 应付账款明细 -->
+            <div class="card-section">
+                <h3 class="section-title">应付账款明细（前10大）</h3>
+                <div style="margin-bottom: 12px;">
+                    <button type="button" class="btn btn-success" onclick="addPayable()">+ 添加应付</button>
+                </div>
+                <table class="data-table" id="payables-table">
+                    <thead>
+                        <tr>
+                            <th>供应商名称</th>
+                            <th>金额（万元）</th>
+                            <th>到期日</th>
+                            <th>账龄（天）</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payables-tbody">
+                        <!-- 动态生成行 -->
+                    </tbody>
+                </table>
+            </div>
+        </form>
+
+        <!-- 底部操作按钮 -->
+        <div class="card-section">
+            <div class="bottom-actions">
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">重置表单</button>
+                <button type="button" class="btn btn-primary" onclick="saveData()">保存数据</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="update_monitoring_data_simple.js"></script>
+</body>
+</html>

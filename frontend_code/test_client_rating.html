@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客户评级模块测试</title>
+    <link rel="stylesheet" href="css/cockpit.css">
+    <style>
+        body { padding: 20px; }
+        .test-container { max-width: 800px; margin: 0 auto; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 客户评级模块测试页面</h1>
+        <div id="test-content-area">
+            <p>正在加载模块...</p>
+        </div>
+        <div id="debug-info" style="margin-top: 20px; padding: 10px; background: #f0f0f0; border-radius: 4px;">
+            <h3>调试信息:</h3>
+            <div id="debug-output"></div>
+        </div>
+    </div>
+
+    <script src="modules/client_rating/main.js?v=20250908"></script>
+    <script>
+        // 模拟全局驾驶舱管理器
+        window.unifiedCockpitManager = {
+            currentCustomer: {
+                id: 'fcbf4f11-d078-47dd-b209-508fb1b97f73',
+                name: '成都卫讯科技有限公司'
+            }
+        };
+        
+        // 测试模块初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            const debugOutput = document.getElementById('debug-output');
+            
+            function log(message) {
+                console.log(message);
+                const p = document.createElement('p');
+                p.textContent = new Date().toLocaleTimeString() + ': ' + message;
+                debugOutput.appendChild(p);
+            }
+            
+            log('页面加载完成');
+            log('检查clientRatingModule: ' + (typeof clientRatingModule));
+            log('检查window.clientRatingModule: ' + (typeof window.clientRatingModule));
+            
+            // 尝试初始化模块
+            if (window.clientRatingModule && typeof window.clientRatingModule.init === 'function') {
+                log('开始初始化客户评级模块...');
+                const container = document.getElementById('test-content-area');
+                try {
+                    window.clientRatingModule.init(container);
+                    log('模块初始化成功!');
+                } catch (error) {
+                    log('模块初始化失败: ' + error.message);
+                    console.error('初始化错误:', error);
+                }
+            } else {
+                log('模块未找到或缺少init方法');
+            }
+        });
+    </script>
+</body>
+</html>

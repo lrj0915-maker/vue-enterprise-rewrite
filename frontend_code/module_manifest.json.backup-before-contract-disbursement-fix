@@ -1,0 +1,38 @@
+[
+  {
+    "id": "yingqi_zhilian",
+    "name": "银企直联",
+    "description": "银行系统与企业财务系统直连服务，包含协议生成、OA正文等功能",
+    "icon": "🏦",
+    "script_path": "/modules/yingqi_zhilian/main.js",
+    "css_path": "/modules/yingqi_zhilian/styles.css",
+    "features": ["服务协议", "OA正文", "授权书", "申请书"],
+    "version": "1.0.0",
+    "author": "银企直联团队",
+    "dependencies": []
+  },
+  {
+    "id": "customer_engagement",
+    "name": "客户接洽与资料准备",
+    "description": "客户接洽流程管理，包含检查清单、管护权确认函、服务方案等",
+    "icon": "🤝",
+    "script_path": "/modules/customer_engagement/main.js",
+    "css_path": "/modules/customer_engagement/styles.css",
+    "features": ["检查清单", "管护权确认函", "服务方案"],
+    "version": "1.0.0",
+    "author": "客户接洽团队",
+    "dependencies": []
+  },
+  {
+    "id": "deposit_services",
+    "name": "协定存款业务",
+    "description": "协定存款协议生成与管理，包含协议生成、记录管理、配置设置等",
+    "icon": "💰",
+    "script_path": "/modules/deposit_services/main.js",
+    "css_path": "/modules/deposit_services/styles.css",
+    "features": ["协议生成", "记录管理", "业务配置"],
+    "version": "1.0.0",
+    "author": "协定存款团队",
+    "dependencies": []
+  }
+]

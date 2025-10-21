@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>协定存款模块诊断</title>
+</head>
+<body>
+    <h1>协定存款模块诊断工具</h1>
+    <div id="diagnostic-results"></div>
+    
+    <script>
+        // 诊断脚本
+        function runDiagnostics() {
+            const results = [];
+            
+            // 检查1：模块文件是否加载
+            results.push(`1. 协定存款模块类型: ${typeof DepositServicesModule}`);
+            results.push(`2. 全局模块实例: ${typeof depositServicesModule}`);
+            
+            // 检查2：DOM容器是否存在
+            const moduleArea = document.getElementById('module-content-area');
+            results.push(`3. module-content-area容器: ${moduleArea ? '存在' : '不存在'}`);
+            
+            const customerSelect = document.getElementById('customer-select');
+            results.push(`4. customer-select元素: ${customerSelect ? '存在' : '不存在'}`);
+            
+            // 检查3：事件绑定状态
+            results.push(`5. 当前页面URL: ${window.location.href}`);
+            results.push(`6. 页面标题: ${document.title}`);
+            
+            // 显示结果
+            document.getElementById('diagnostic-results').innerHTML = 
+                '<pre>' + results.join('\n') + '</pre>';
+        }
+        
+        // 页面加载后运行诊断
+        document.addEventListener('DOMContentLoaded', runDiagnostics);
+    </script>
+    
+    <!-- 加载协定存款模块文件进行测试 -->
+    <script src="js/deposit-services-module.js"></script>
+</body>
+</html>

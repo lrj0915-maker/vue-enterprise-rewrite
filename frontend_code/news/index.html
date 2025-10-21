@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/news/icon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="NewsNow - 实时新闻聚合阅读器，汇集全球热点新闻，提供优雅的阅读体验" />
+  <meta name="keywords" content="新闻,科技新闻,实时新闻,新闻聚合,NewsNow" />
+  <meta name="author" content="NewsNow" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph Meta Tags -->
+  <meta property="og:title" content="NewsNow - 优雅的新闻聚合阅读器" />
+  <meta property="og:description" content="实时新闻聚合阅读器，汇集全球热点新闻，提供优雅的阅读体验" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://newsnow.busiyi.world" />
+  <meta property="og:image" content="https://newsnow.busiyi.world/og-image.png" />
+
+  <!-- Twitter Card Meta Tags -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NewsNow - 优雅的新闻聚合阅读器" />
+  <meta name="twitter:description" content="实时新闻聚合阅读器，汇集全球热点新闻，提供优雅的阅读体验" />
+  <meta name="twitter:image" content="https://newsnow.busiyi.world/og-image.svg" />
+
+  <meta name="theme-color" content="#F14D42" />
+  <link rel="preload" href="/news/Baloo2-Bold.subset.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="apple-touch-icon" href="/news/apple-touch-icon.png" sizes="180x180" />
+
+  <!-- Schema.org markup for Google -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "NewsNow",
+      "url": "https://newsnow.busiyi.world",
+      "description": "实时新闻聚合阅读器，汇集全球热点新闻，提供优雅的阅读体验",
+    }
+  </script>
+
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EL9HHYE5LC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-EL9HHYE5LC');
+  </script>
+
+  <script>
+    const query = new URLSearchParams(window.location.search)
+    if (query.has("login") && query.has("user") && query.has("jwt")) {
+      localStorage.setItem("user", query.get("user"))
+      localStorage.setItem("jwt", JSON.stringify(query.get("jwt")))
+      window.history.replaceState({}, document.title, window.location.pathname)
+    }
+
+    // 强制保持标题为"企业服务 - 新闻聚合"
+    const FIXED_TITLE = "企业服务 - 新闻聚合";
+    document.title = FIXED_TITLE;
+
+    // 监听标题变化并强制覆盖
+    const titleObserver = new MutationObserver(() => {
+      if (document.title !== FIXED_TITLE) {
+        document.title = FIXED_TITLE;
+      }
+    });
+
+    titleObserver.observe(document.querySelector('title'), {
+      childList: true,
+      characterData: true,
+      subtree: true
+    });
+  </script>
+  <title>企业服务 - 新闻聚合</title>
+  <script type="module" crossorigin src="/news/assets/index-cgT791IV.js"></script>
+  <link rel="stylesheet" crossorigin href="/news/assets/index-CpunWMj_.css">
+<link rel="manifest" href="/news/manifest.webmanifest">
+
+  <!-- 自定义样式：隐藏品牌元素 -->
+  <style>
+    /* 隐藏顶部Logo和品牌名称 - 全面覆盖 */
+    header a[href="/"],
+    header a[href="/"] *,
+    header a[href="/"] img,
+    header a[href="/"] svg,
+    header a[href="/"] span,
+    header a[href="/"] div,
+    header > div:first-child > a:first-child,
+    header > div:first-child > a:first-child *,
+    .logo,
+    [class*="logo"],
+    [class*="Logo"],
+    [aria-label*="logo"],
+    [aria-label*="Logo"] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      width: 0 !important;
+      height: 0 !important;
+      overflow: hidden !important;
+    }
+
+    /* 隐藏登录按钮 */
+    button[class*="login"],
+    button[class*="Login"],
+    a[href*="login"],
+    a[href*="github"],
+    [class*="auth"],
+    [class*="user-menu"] {
+      display: none !important;
+    }
+
+    /* 隐藏右上角用户相关按钮 */
+    header button:last-child,
+    header a:last-child {
+      display: none !important;
+    }
+
+    /* 隐藏可能的版权信息 */
+    footer,
+    [class*="copyright"],
+    [class*="footer"] {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app"></div>
+</body>
+
+</html>

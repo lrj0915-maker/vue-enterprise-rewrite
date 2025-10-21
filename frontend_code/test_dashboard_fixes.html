@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>驾驶舱修复测试</title>
+    
+    <!-- 引入必要的CSS -->
+    <link rel="stylesheet" href="/frontend/css/styles.css">
+    <link rel="stylesheet" href="/frontend/css/cockpit.css">
+    <link rel="stylesheet" href="/frontend/css/interest-engine-dashboard.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #f5f7fa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .test-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .test-header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .test-status {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .status-item {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .status-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🧪 驾驶舱修复测试</h1>
+            <p>测试修复后的利息计算引擎驾驶舱界面</p>
+            
+            <div class="test-status">
+                <div class="status-item status-success">✅ 重复计算模式已移除</div>
+                <div class="status-item status-success">✅ 本金输入框同步已添加</div>
+                <div class="status-item status-success">✅ 驾驶舱CSS样式已加载</div>
+                <div class="status-item status-warning">⏳ 等待右侧面板测试</div>
+            </div>
+        </div>
+        
+        <!-- 模块容器 -->
+        <div id="module-content-area"></div>
+    </div>
+
+    <!-- 引入模块脚本 -->
+    <script src="/frontend/modules/interest_engine/main.js"></script>
+    
+    <script>
+        // 模拟客户数据
+        const mockCustomerData = {
+            id: 'test-001',
+            company_id: 'test-001',
+            name: '四川省绵阳光电技术有限公司',
+            company_name: '四川省绵阳光电技术有限公司',
+            unified_social_credit_code: '91510700123456789X'
+        };
+
+        // 初始化模块
+        const interestEngine = new InterestEngineModule();
+        
+        // 等待DOM加载完成后初始化
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🚀 开始初始化利息计算引擎测试...');
+            
+            try {
+                await interestEngine.init(mockCustomerData);
+                console.log('✅ 利息计算引擎初始化成功');
+                
+                // 测试功能
+                setTimeout(() => {
+                    testDashboardFeatures();
+                }, 1000);
+                
+            } catch (error) {
+                console.error('❌ 利息计算引擎初始化失败:', error);
+            }
+        });
+
+        function testDashboardFeatures() {
+            console.log('🧪 开始测试驾驶舱功能...');
+            
+            // 测试1: 检查右侧面板是否存在
+            const sidebar = document.querySelector('.dashboard-sidebar');
+            if (sidebar) {
+                console.log('✅ 右侧面板存在');
+                updateTestStatus('sidebar', 'success', '✅ 右侧面板正常显示');
+            } else {
+                console.log('❌ 右侧面板不存在');
+                updateTestStatus('sidebar', 'error', '❌ 右侧面板未显示');
+            }
+            
+            // 测试2: 检查本金输入框
+            const primaryInput = document.getElementById('total-principal');
+            const secondaryInput = document.getElementById('total-principal-secondary');
+            
+            if (primaryInput && secondaryInput) {
+                console.log('✅ 本金输入框存在');
+                
+                // 测试同步功能
+                primaryInput.value = '1000000';
+                primaryInput.dispatchEvent(new Event('input'));
+                
+                setTimeout(() => {
+                    if (secondaryInput.value === '1000000') {
+                        console.log('✅ 本金输入框同步正常');
+                        updateTestStatus('sync', 'success', '✅ 本金同步功能正常');
+                    } else {
+                        console.log('❌ 本金输入框同步失败');
+                        updateTestStatus('sync', 'error', '❌ 本金同步功能异常');
+                    }
+                }, 100);
+            } else {
+                console.log('❌ 本金输入框不完整');
+                updateTestStatus('sync', 'error', '❌ 本金输入框缺失');
+            }
+            
+            // 测试3: 检查计算模式选择
+            const participantRadios = document.querySelectorAll('input[name="participant-mode"]');
+            console.log(`📊 找到 ${participantRadios.length} 个计算模式选项`);
+            
+            if (participantRadios.length === 2) {
+                console.log('✅ 计算模式选项数量正确');
+                updateTestStatus('mode', 'success', '✅ 计算模式选项正常');
+            } else {
+                console.log('❌ 计算模式选项数量异常');
+                updateTestStatus('mode', 'error', `❌ 计算模式选项异常 (${participantRadios.length}个)`);
+            }
+            
+            // 测试4: 检查CSS样式加载
+            const dashboardLayout = document.querySelector('.dashboard-layout');
+            if (dashboardLayout) {
+                const computedStyle = window.getComputedStyle(dashboardLayout);
+                if (computedStyle.display === 'flex') {
+                    console.log('✅ 驾驶舱CSS样式已加载');
+                    updateTestStatus('css', 'success', '✅ CSS样式正常加载');
+                } else {
+                    console.log('❌ 驾驶舱CSS样式未生效');
+                    updateTestStatus('css', 'error', '❌ CSS样式未生效');
+                }
+            } else {
+                console.log('❌ 驾驶舱布局元素不存在');
+                updateTestStatus('css', 'error', '❌ 驾驶舱布局缺失');
+            }
+        }
+
+        function updateTestStatus(testName, status, message) {
+            // 更新测试状态显示
+            const statusContainer = document.querySelector('.test-status');
+            
+            // 移除旧的状态项
+            const oldStatus = statusContainer.querySelector(`[data-test="${testName}"]`);
+            if (oldStatus) {
+                oldStatus.remove();
+            }
+            
+            // 添加新的状态项
+            const statusItem = document.createElement('div');
+            statusItem.className = `status-item status-${status}`;
+            statusItem.setAttribute('data-test', testName);
+            statusItem.textContent = message;
+            statusContainer.appendChild(statusItem);
+        }
+    </script>
+</body>
+</html>

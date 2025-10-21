@@ -1,0 +1,531 @@
+/**
+ * 协定存款业务模块 - 独立的业务模块实现
+ * 严格遵循模块化隔离原则，不修改地基代码
+ */
+
+class DepositServicesModule {
+    constructor() {
+        this.currentCompanyId = null;
+        this.currentCompanyData = null;
+        this.moduleContainer = null;
+    }
+
+    /**
+     * 初始化模块 - 绑定事件监听器
+     */
+    init() {
+        console.log('🚀 初始化协定存款业务模块...');
+        this.bindModuleEvents();
+    }
+
+    /**
+     * 绑定模块事件
+     */
+    bindModuleEvents() {
+        // 监听业务模块选择界面上的协定存款业务按钮点击
+        document.addEventListener('click', (e) => {
+            // 检查是否点击了协定存款业务模块按钮
+            if (e.target.closest('[data-action="enter-deposit_services"]') ||
+                e.target.closest('.business-module-card[data-module="deposit_services"]')) {
+                e.preventDefault();
+                this.handleModuleClick();
+                return;
+            }
+
+            // 检查是否点击了生成协定存款合同按钮
+            if (e.target.closest('[data-action="generate-deposit-contract"]')) {
+                e.preventDefault();
+                this.generateDepositContract();
+                return;
+            }
+
+            // 检查是否点击了下载模板按钮
+            if (e.target.closest('[data-action="download-template"]')) {
+                e.preventDefault();
+                const filename = e.target.closest('[data-action="download-template"]').getAttribute('data-filename');
+                this.downloadTemplate(filename);
+                return;
+            }
+
+            // 检查是否点击了批量下载按钮
+            if (e.target.closest('[data-action="download-all-templates"]')) {
+                e.preventDefault();
+                this.downloadAllTemplates();
+                return;
+            }
+        });
+    }
+
+    /**
+     * 处理模块点击事件
+     */
+    handleModuleClick() {
+        console.log('💰 协定存款业务模块被点击');
+        
+        // 获取当前选中的公司ID
+        const customerSelect = document.getElementById('customer-select');
+        if (!customerSelect || !customerSelect.value) {
+            alert('请先选择一个客户');
+            return;
+        }
+
+        this.currentCompanyId = customerSelect.value;
+        this.loadDepositServicesModule(this.currentCompanyId);
+    }
+
+    /**
+     * 加载协定存款业务模块界面
+     */
+    async loadDepositServicesModule(companyId) {
+        try {
+            console.log(`🔍 加载协定存款业务模块: ${companyId}`);
+            
+            // 获取模块容器
+            this.moduleContainer = this.getOrCreateModuleContainer();
+            
+            // 显示加载状态
+            this.showLoadingState();
+            
+            // 调用API获取客户详情（修复：使用正确的API端点）
+            const response = await fetch(`http://127.0.0.1:5000/api/companies/${companyId}`);
+            
+            if (!response.ok) {
+                throw new Error(`API请求失败: ${response.status} ${response.statusText}`);
+            }
+            
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error(data.message || 'API返回错误状态');
+            }
+
+            this.currentCompanyData = data.data;
+            
+            // 渲染模块界面
+            this.renderModuleInterface();
+            
+            console.log('✅ 协定存款业务模块加载完成');
+            
+        } catch (error) {
+            console.error('❌ 加载协定存款业务模块失败:', error);
+            this.showErrorState(error.message);
+        }
+    }
+
+    /**
+     * 获取或创建模块容器（修复：使用统一驾驶舱的容器）
+     */
+    getOrCreateModuleContainer() {
+        // 使用统一驾驶舱的模块内容区域
+        const container = document.getElementById('module-content-area');
+
+        if (!container) {
+            console.error('❌ 未找到统一驾驶舱的模块容器 #module-content-area');
+            return null;
+        }
+
+        console.log('✅ 找到统一驾驶舱模块容器');
+        return container;
+            mainContent.appendChild(container);
+        }
+        
+        return container;
+    }
+
+    /**
+     * 隐藏所有其他界面
+     */
+    hideAllOtherStages() {
+        // 隐藏客户选择界面
+        const customerStage = document.getElementById('customer-selection-stage');
+        if (customerStage) {
+            customerStage.style.display = 'none';
+        }
+
+        // 隐藏业务选择界面
+        const businessStage = document.getElementById('business-selection-stage');
+        if (businessStage) {
+            businessStage.style.display = 'none';
+        }
+
+        // 隐藏所有其他模块内容区域
+        const allModuleContents = document.querySelectorAll('.module-content-area');
+        allModuleContents.forEach(content => {
+            content.style.display = 'none';
+        });
+    }
+
+    /**
+     * 显示加载状态
+     */
+    showLoadingState() {
+        // 隐藏所有其他界面
+        this.hideAllOtherStages();
+
+        // 显示模块容器
+        this.moduleContainer.style.display = 'block';
+        this.moduleContainer.innerHTML = `
+            <div class="module-loading">
+                <div class="loading-spinner"></div>
+                <h3>💰 正在加载协定存款业务模块...</h3>
+                <p>请稍候，正在获取客户信息...</p>
+            </div>
+        `;
+    }
+
+    /**
+     * 显示错误状态
+     */
+    showErrorState(errorMessage) {
+        this.moduleContainer.innerHTML = `
+            <div class="module-error">
+                <h3>❌ 加载失败</h3>
+                <p>错误信息: ${errorMessage}</p>
+                <button class="btn btn-secondary" data-action="go-back-to-module-selection">返回</button>
+                <button class="btn btn-primary" data-action="retry-deposit-services" data-company-id="${this.currentCompanyId}">重试</button>
+            </div>
+        `;
+    }
+
+    /**
+     * 安全获取字段值（实现返显功能）
+     */
+    getSafeValue(value) {
+        // 处理null、undefined、空字符串等情况
+        if (value === null || value === undefined || value === 'null' || value === 'undefined') {
+            return '';
+        }
+        return String(value).trim();
+    }
+
+    /**
+     * 渲染模块界面
+     */
+    renderModuleInterface() {
+        const companyInfo = this.currentCompanyData.company_info;
+
+        console.log('🔍 渲染协定存款业务界面，公司信息:', companyInfo);
+        console.log('📋 银行账户号码返显值:', this.getSafeValue(companyInfo.bank_account_number));
+        console.log('📋 公司简称返显值:', this.getSafeValue(companyInfo.company_short_name));
+        
+        this.moduleContainer.innerHTML = `
+            <div class="card">
+                <!-- 模块标题 -->
+                <div class="card-header">
+                    <button class="btn btn-secondary" data-action="go-back-to-module-selection">← 返回</button>
+                    <h2 class="card-title">💰 协定存款业务 - ${companyInfo.company_name}</h2>
+                </div>
+
+                <!-- 信息展示区 -->
+                <div class="card">
+                    <h3 class="card-title">📊 已有信息</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>企业名称:</label>
+                            <span>${companyInfo.company_name || '未填写'}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>统一社会信用代码:</label>
+                            <span>${companyInfo.unified_social_credit_code || '未填写'}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>法定代表人:</label>
+                            <span>${companyInfo.legal_representative || '未填写'}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>注册地址:</label>
+                            <span>${companyInfo.registered_address || '未填写'}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>联系电话:</label>
+                            <span>${companyInfo.contact_phone || '未填写'}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>银行账户号码:</label>
+                            <span>${this.getSafeValue(companyInfo.bank_account_number) || '未填写'}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>公司简称:</label>
+                            <span>${this.getSafeValue(companyInfo.company_short_name) || '未填写'}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 信息补充区 -->
+                <div class="card">
+                    <h3 class="card-title">✏️ 信息补充</h3>
+                    <div class="info-grid">
+                        <div class="form-group">
+                            <label for="bank_account_number_input">银行账户号码: <span class="required">*</span></label>
+                            <input type="text" id="bank_account_number_input" class="form-control"
+                                   value="${this.getSafeValue(companyInfo.bank_account_number)}"
+                                   placeholder="请输入银行账户号码">
+                        </div>
+                        <div class="form-group">
+                            <label for="company_short_name_input">公司简称: <span class="required">*</span></label>
+                            <input type="text" id="company_short_name_input" class="form-control"
+                                   value="${this.getSafeValue(companyInfo.company_short_name)}"
+                                   placeholder="请输入公司简称（如：卓尔、神光）">
+                        </div>
+                    </div>
+                    <div class="required-note">
+                        <span class="required">*</span> 为必填字段，用于生成协定存款合同
+                    </div>
+                </div>
+
+                <!-- 操作区 -->
+                <div class="card">
+                    <button class="btn btn-primary btn-large" data-action="generate-deposit-contract" data-company-id="${this.currentCompanyId}">
+                        📄 生成协定存款合同
+                    </button>
+                </div>
+
+                <!-- 业务办理流程清单 -->
+                <div class="card">
+                    <h3 class="card-title">📋 业务办理流程清单</h3>
+                    <div class="checklist-container">
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check-agreement" class="checklist-checkbox">
+                            <label for="check-agreement" class="checklist-label">协定存款协议</label>
+                            <span class="checklist-status">📄 可生成</span>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check-pricing" class="checklist-checkbox">
+                            <label for="check-pricing" class="checklist-label">定价单</label>
+                            <span class="checklist-status">📋 待准备</span>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check-authorization" class="checklist-checkbox">
+                            <label for="check-authorization" class="checklist-label">授权书</label>
+                            <span class="checklist-status">📋 待准备</span>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check-application" class="checklist-checkbox">
+                            <label for="check-application" class="checklist-label">一般业务申请书</label>
+                            <span class="checklist-status">📋 待准备</span>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check-materials" class="checklist-checkbox">
+                            <label for="check-materials" class="checklist-label">基础资料</label>
+                            <span class="checklist-status">📋 待准备</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 相关文档下载 -->
+                <div class="card">
+                    <h3 class="card-title">📥 相关文档下载</h3>
+                    <div class="download-container">
+                        <div class="download-section">
+                            <h4 class="download-section-title">模板文件</h4>
+                            <div class="download-buttons">
+                                <button class="btn btn-secondary btn-download" data-action="download-template" data-filename="中国建设银行人民币单位协定存款合同（标准文本）1.docx">
+                                    📄 协定存款合同模板
+                                </button>
+                                <button class="btn btn-secondary btn-download" data-action="download-template" data-filename="协定存款合同_template.docx">
+                                    📄 协定存款合同模板2
+                                </button>
+                            </div>
+                        </div>
+                        <div class="download-section">
+                            <h4 class="download-section-title">批量下载</h4>
+                            <button class="btn btn-primary btn-download-all" data-action="download-all-templates">
+                                📦 一键下载全部(.zip)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    /**
+     * 生成协定存款合同
+     */
+    async generateDepositContract() {
+        try {
+            console.log('📄 开始生成协定存款合同...');
+
+            // 收集用户输入的数据
+            const formData = {
+                company_id: this.currentCompanyId,
+                bank_account_number: document.getElementById('bank_account_number_input').value.trim(),
+                company_short_name: document.getElementById('company_short_name_input').value.trim()
+            };
+
+            console.log('📋 收集到的表单数据:', formData);
+
+            // 验证必填字段
+            if (!formData.bank_account_number) {
+                alert('请填写银行账户号码');
+                return;
+            }
+            if (!formData.company_short_name) {
+                alert('请填写公司简称');
+                return;
+            }
+
+            console.log('✅ 表单验证通过，准备调用后端API...');
+            
+            // 显示生成中状态
+            const generateBtn = document.querySelector('[data-action="generate-deposit-contract"]');
+            const originalText = generateBtn.textContent;
+            generateBtn.textContent = '⏳ 正在生成...';
+            generateBtn.disabled = true;
+            
+            // 调用生成API（对接新的API接口）
+            const response = await fetch('http://127.0.0.1:5000/api/modules/deposit-services/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    company_id: this.currentCompanyId,
+                    deposit_amount: 1000  // 1000万元
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                console.log('✅ 协定存款合同生成成功:', result.data);
+
+                // 显示详细的成功信息
+                const summary = result.data;
+                alert(`协定存款合同生成成功！\n\n` +
+                      `企业：${summary.company_name}\n` +
+                      `金额：${summary.deposit_amount}\n` +
+                      `协议编号：${summary.agreement_number}\n` +
+                      `替换字段：${summary.total_replacements}个\n` +
+                      `文件大小：${Math.round(summary.file_size / 1024)}KB`);
+
+                // 更新业务办理流程清单中的协定存款协议状态
+                const agreementCheckbox = this.moduleContainer.querySelector('#check-agreement');
+                if (agreementCheckbox) {
+                    agreementCheckbox.checked = true;
+                    const statusSpan = agreementCheckbox.parentElement.querySelector('.checklist-status');
+                    if (statusSpan) {
+                        statusSpan.textContent = '✅ 已生成';
+                        statusSpan.style.color = '#4CAF50';
+                    }
+                }
+
+            } else {
+                console.error('❌ 生成失败:', result.message);
+                alert(`生成失败: ${result.message}`);
+            }
+            
+        } catch (error) {
+            console.error('❌ 生成协定存款合同失败:', error);
+            alert(`生成失败: ${error.message}`);
+        } finally {
+            // 恢复按钮状态
+            const generateBtn = document.querySelector('[data-action="generate-deposit-contract"]');
+            if (generateBtn) {
+                generateBtn.textContent = originalText;
+                generateBtn.disabled = false;
+            }
+        }
+    }
+
+    /**
+     * 处理信息缺失错误
+     */
+    handleMissingFields(missingFields) {
+        const fieldNames = {
+            'company_name': '企业名称',
+            'bank_account_number': '银行账户号码',
+            'company_short_name': '公司简称'
+        };
+        
+        const missingFieldNames = missingFields.map(field => fieldNames[field] || field);
+        alert(`生成文档所需的信息不完整，请补充以下字段：\n${missingFieldNames.join('、')}`);
+        
+        // 高亮显示缺失的字段
+        missingFields.forEach(field => {
+            const input = document.getElementById(`${field}_input`);
+            if (input) {
+                input.style.borderColor = '#dc3545';
+                input.style.backgroundColor = '#fff5f5';
+            }
+        });
+    }
+
+    /**
+     * 返回业务模块选择界面
+     */
+    goBack() {
+        window.unifiedCockpitManager.switchStage('business-selection-stage');
+    }
+    /**
+     * 下载单个模板文件
+     */
+    async downloadTemplate(filename) {
+        try {
+            console.log(`📥 开始下载模板文件: ${filename}`);
+
+            const response = await fetch(`http://127.0.0.1:5000/api/modules/deposit-services/download-template?filename=${encodeURIComponent(filename)}`);
+
+            if (!response.ok) {
+                throw new Error(`下载失败: ${response.status} ${response.statusText}`);
+            }
+
+            // 处理文件下载
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            console.log(`✅ 模板文件下载成功: ${filename}`);
+
+        } catch (error) {
+            console.error('❌ 下载模板文件失败:', error);
+            alert(`下载失败: ${error.message}`);
+        }
+    }
+
+    /**
+     * 下载所有模板文件（zip打包）
+     */
+    async downloadAllTemplates() {
+        try {
+            console.log('📦 开始批量下载所有模板文件...');
+
+            const response = await fetch('http://127.0.0.1:5000/api/modules/deposit-services/download-all');
+
+            if (!response.ok) {
+                throw new Error(`批量下载失败: ${response.status} ${response.statusText}`);
+            }
+
+            // 处理zip文件下载
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '协定存款模板文件.zip';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            console.log('✅ 所有模板文件批量下载成功');
+
+        } catch (error) {
+            console.error('❌ 批量下载失败:', error);
+            alert(`批量下载失败: ${error.message}`);
+        }
+    }
+}
+
+// 创建全局实例
+const depositServicesModule = new DepositServicesModule();
+
+// 页面加载完成后初始化
+document.addEventListener('DOMContentLoaded', () => {
+    depositServicesModule.init();
+});

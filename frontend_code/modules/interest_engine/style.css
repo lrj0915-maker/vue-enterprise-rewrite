@@ -1,0 +1,1685 @@
+/**
+ * 利息计算引擎模块样式 - 驾驶舱仪表盘优化版
+ * 版本: v1.2.0 - 界面优化：驾驶舱仪表盘布局
+ * 使用统一设计系统，与银企直联模块保持一致
+ * 依赖 design-system.css 和 components.css
+ * 备份文件: style.css.backup_before_dashboard_optimization_20250910
+ */
+
+.interest-engine-module {
+    max-width: var(--container-xl);
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* ===== 驾驶舱仪表盘布局 ===== */
+.dashboard-layout {
+    display: flex;
+    gap: var(--spacing-lg);
+    margin-top: var(--spacing-lg);
+    min-height: 600px;
+}
+
+/* 左侧主操作区 (70%) */
+.dashboard-main {
+    flex: 0 0 70%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+/* 右侧结果/信息区 (30%) */
+.dashboard-sidebar {
+    flex: 0 0 30%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    position: sticky;
+    top: var(--spacing-lg);
+    height: fit-content;
+}
+
+/* 核心参数模块样式 */
+.core-params-section {
+    background: linear-gradient(135deg, #f8f9ff 0%, #e8f2ff 100%);
+    border: 2px solid var(--primary-color);
+    box-shadow: var(--shadow-lg);
+}
+
+.core-params-section h3 {
+    color: var(--primary-color);
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+}
+
+.core-params-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+}
+
+.param-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.param-group label {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+.date-range-group {
+    grid-column: 1 / -1;
+}
+
+.date-inputs {
+    display: flex;
+    gap: var(--spacing-md);
+}
+
+.date-input-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.date-input-wrapper label {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+/* 利率详细设置 */
+.rate-details {
+    margin-top: var(--spacing-md);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--border-color);
+}
+
+/* 高级设置模块 */
+.advanced-settings-section {
+    background: #fafbfc;
+    border: 1px solid var(--border-color);
+}
+
+.advanced-settings-section h3 {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+}
+
+/* ===== 右侧面板样式 ===== */
+/* 计算结果预览卡片 */
+.result-preview-card {
+    background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%);
+    border: 2px solid var(--success-color);
+    box-shadow: var(--shadow-md);
+}
+
+.result-preview-card h3 {
+    color: var(--success-color);
+    font-size: 1.1rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.quick-result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.result-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-sm);
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(40, 167, 69, 0.2);
+}
+
+.result-label {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.result-value {
+    font-size: 0.95rem;
+    color: var(--success-color);
+    font-weight: 600;
+}
+
+/* 操作按钮卡片 */
+.action-buttons-card {
+    background: linear-gradient(135deg, #fff3e0 0%, #ffeaa7 100%);
+    border: 2px solid var(--warning-color);
+    box-shadow: var(--shadow-md);
+}
+
+.action-buttons-card h3 {
+    color: var(--warning-color);
+    font-size: 1.1rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.action-buttons .btn {
+    width: 100%;
+    justify-content: center;
+    font-weight: 600;
+    padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.action-buttons .btn-lg {
+    padding: var(--spacing-md) var(--spacing-lg);
+    font-size: 1.1rem;
+}
+
+/* 智能提示卡片 */
+.tips-card {
+    background: linear-gradient(135deg, #f0f4ff 0%, #e6f0ff 100%);
+    border: 2px solid var(--info-color);
+    box-shadow: var(--shadow-md);
+}
+
+.tips-card h3 {
+    color: var(--info-color);
+    font-size: 1.1rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.smart-tips {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.tip-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm);
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(0, 123, 255, 0.2);
+}
+
+.tip-icon {
+    font-size: 1.1rem;
+}
+
+.tip-text {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+/* ===== 响应式设计 ===== */
+@media (max-width: 1200px) {
+    .dashboard-layout {
+        flex-direction: column;
+    }
+
+    .dashboard-main,
+    .dashboard-sidebar {
+        flex: 1;
+    }
+
+    .dashboard-sidebar {
+        position: static;
+        order: -1; /* 在移动端将右侧面板移到顶部 */
+    }
+
+    .core-params-grid {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-md);
+    }
+
+    .date-inputs {
+        flex-direction: column;
+        gap: var(--spacing-sm);
+    }
+}
+
+@media (max-width: 768px) {
+    .interest-engine-module {
+        padding: var(--spacing-sm);
+    }
+
+    .dashboard-layout {
+        gap: var(--spacing-md);
+        margin-top: var(--spacing-md);
+    }
+
+    .module-header {
+        flex-direction: column;
+        gap: var(--spacing-md);
+        text-align: center;
+    }
+
+    .header-toolbar {
+        justify-content: center;
+    }
+
+    .action-buttons .btn {
+        padding: var(--spacing-md);
+        font-size: 1rem;
+    }
+}
+
+/* ===== 增强的交互效果 ===== */
+.core-params-section:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-xl);
+    transition: all var(--transition-base);
+}
+
+.result-preview-card:hover,
+.action-buttons-card:hover,
+.tips-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lg);
+    transition: all var(--transition-base);
+}
+
+.param-group input:focus,
+.param-group select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    outline: none;
+}
+
+/* 验证错误样式增强 */
+.validation-errors {
+    background: linear-gradient(135deg, #ffe6e6 0%, #ffcccc 100%);
+    border: 1px solid var(--danger-color);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
+    margin-top: var(--spacing-md);
+}
+
+.validation-errors ul {
+    margin: 0;
+    padding-left: var(--spacing-lg);
+    color: var(--danger-color);
+}
+
+/* 自动保存状态指示器 */
+.auto-save-status {
+    position: fixed;
+    top: var(--spacing-lg);
+    right: var(--spacing-lg);
+    background: var(--success-color);
+    color: white;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-full);
+    font-size: 0.875rem;
+    font-weight: 600;
+    z-index: 1000;
+    animation: slideInRight 0.3s ease-out;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* 使用统一的模块头部样式 */
+.module-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-lg);
+    padding: var(--spacing-lg);
+    background: var(--primary-gradient);
+    border-radius: var(--radius-lg);
+    color: var(--white);
+    box-shadow: var(--shadow-primary);
+}
+
+/* 使用统一的工具栏样式 */
+.header-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+}
+
+.calculation-tools .tools-group {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    background: rgba(255, 255, 255, 0.1);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    border: var(--border-width-1) solid rgba(255, 255, 255, 0.2);
+    transition: all var(--transition-base);
+}
+
+.calculation-tools .tools-group:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+}
+
+.calculation-tools .tools-label {
+    font-size: var(--font-xs);
+    font-weight: var(--font-semibold);
+    opacity: 0.9;
+    white-space: nowrap;
+    margin-right: var(--spacing-sm);
+    letter-spacing: 0.5px;
+}
+
+.calculation-tools .btn {
+    font-size: var(--font-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-sm);
+    font-weight: var(--font-medium);
+    transition: all var(--transition-fast);
+}
+
+.calculation-tools .btn-outline-light {
+    color: rgba(255, 255, 255, 0.9);
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.calculation-tools .btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: white;
+}
+
+.calculation-tools .btn-outline-secondary {
+    color: rgba(255, 255, 255, 0.8);
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.calculation-tools .btn-outline-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: white;
+}
+
+.module-title {
+    margin: 0;
+    font-size: var(--font-2xl);
+    font-weight: var(--font-bold);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.module-subtitle {
+    margin: var(--spacing-xs) 0 0 0;
+    opacity: 0.9;
+    font-size: var(--font-sm);
+    line-height: var(--line-height-relaxed);
+}
+
+/* 使用统一的卡片样式 */
+.card {
+    background: var(--white);
+    border: var(--border-base);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--spacing-lg);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-md);
+    transition: all var(--transition-base);
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.card h3 {
+    margin: 0 0 var(--spacing-md) 0;
+    color: var(--gray-700);
+    font-size: var(--font-lg);
+    font-weight: var(--font-semibold);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+/* 使用统一的表单样式 */
+.form-section {
+    margin-bottom: var(--spacing-lg);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-md);
+}
+
+.form-group {
+    margin-bottom: var(--spacing-md);
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: var(--spacing-sm);
+    font-weight: var(--font-semibold);
+    color: var(--gray-700);
+    font-size: var(--font-sm);
+}
+
+.form-control {
+    width: 100%;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: var(--border-base);
+    border-radius: var(--radius-md);
+    font-size: var(--font-sm);
+    color: var(--gray-700);
+    background-color: var(--white);
+    transition: all var(--transition-fast);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.form-control:disabled {
+    background-color: var(--gray-100);
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+/* 使用统一的单选框组样式 */
+.radio-group {
+    display: flex;
+    gap: var(--spacing-lg);
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.radio-group input[type="radio"] {
+    margin: 0;
+    margin-right: var(--spacing-xs);
+    width: 16px;
+    height: 16px;
+}
+
+.radio-group label {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0;
+    font-weight: var(--font-normal);
+    cursor: pointer;
+    gap: var(--spacing-xs);
+}
+
+/* 使用统一的提示样式 */
+.readonly-hint {
+    background: var(--gray-50);
+    border: var(--border-light);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md) var(--spacing-md);
+    margin: var(--spacing-sm) 0;
+    font-size: var(--font-sm);
+    color: var(--gray-600);
+    border-left: var(--border-width-4) solid var(--info-color);
+}
+
+/* 使用统一的按钮样式，在 components.css 中已定义 */
+/* 本地化调整和扩展 */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm) var(--spacing-md);
+    margin-right: var(--spacing-sm);
+    font-size: var(--font-sm);
+    font-weight: var(--font-semibold);
+    text-align: center;
+    text-decoration: none;
+    border: var(--border-width-1) solid transparent;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    white-space: nowrap;
+    user-select: none;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+/* 使用统一的轮廓按钮样式 */
+.btn-outline-primary {
+    color: var(--primary-color);
+    background-color: var(--primary-light);
+    border-color: var(--primary-color);
+}
+
+.btn-outline-primary:hover {
+    color: var(--white);
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-primary);
+}
+
+.btn-outline-secondary {
+    color: var(--gray-600);
+    background-color: var(--gray-50);
+    border-color: var(--gray-400);
+}
+
+.btn-outline-secondary:hover {
+    color: var(--white);
+    background-color: var(--gray-600);
+    border-color: var(--gray-600);
+}
+
+/* 使用统一的按钮尺寸 */
+.btn-lg {
+    padding: var(--spacing-md) var(--spacing-xl);
+    font-size: var(--font-lg);
+}
+
+.btn-sm {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--font-xs);
+}
+
+.btn-xl {
+    padding: var(--spacing-lg) var(--spacing-2xl);
+    font-size: var(--font-xl);
+}
+
+/* 使用统一的下拉菜单样式 */
+.dropdown-menu {
+    min-width: 160px;
+    padding: var(--spacing-sm) 0;
+    border: var(--border-base);
+    border-radius: var(--radius-md);
+    background-color: var(--white);
+    box-shadow: var(--shadow-lg);
+    z-index: var(--z-dropdown);
+}
+
+.dropdown-item {
+    display: block;
+    width: 100%;
+    padding: var(--spacing-sm) var(--spacing-md);
+    clear: both;
+    font-weight: var(--font-normal);
+    color: var(--gray-700);
+    text-decoration: none;
+    white-space: nowrap;
+    border: 0;
+    background-color: transparent;
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+}
+
+.dropdown-item:hover {
+    background-color: var(--gray-100);
+    color: var(--gray-800);
+}
+
+/* 使用统一的状态标识样式 */
+.field-status {
+    margin-left: var(--spacing-sm);
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--font-xs);
+    font-weight: var(--font-semibold);
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: var(--radius-full);
+}
+
+.badge-primary {
+    color: var(--white);
+    background-color: var(--primary-color);
+}
+
+.badge-warning {
+    color: var(--gray-800);
+    background-color: var(--warning-color);
+}
+
+.badge-success {
+    color: var(--white);
+    background-color: var(--success-color);
+}
+
+.badge-danger {
+    color: var(--white);
+    background-color: var(--danger-color);
+}
+
+/* 使用统一的状态提示样式 */
+.auto-save-status {
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--success-light);
+    border: var(--border-width-1) solid var(--success-border);
+    border-radius: var(--radius-md);
+    color: var(--success-hover);
+    font-size: var(--font-sm);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+/* 使用统一的错误提示样式 */
+.validation-errors {
+    margin-top: var(--spacing-md);
+}
+
+.alert {
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+    border: var(--border-width-1) solid transparent;
+    border-radius: var(--radius-md);
+    border-left-width: var(--border-width-4);
+    position: relative;
+}
+
+.alert-danger {
+    color: var(--danger-color);
+    background-color: var(--danger-light);
+    border-color: var(--danger-border);
+}
+
+.alert-success {
+    color: var(--success-color);
+    background-color: var(--success-light);
+    border-color: var(--success-border);
+}
+
+.alert-warning {
+    color: var(--warning-hover);
+    background-color: var(--warning-light);
+    border-color: var(--warning-border);
+}
+
+.alert-info {
+    color: var(--info-color);
+    background-color: var(--info-light);
+    border-color: var(--info-border);
+}
+
+.alert h4,
+.alert h5,
+.alert h6 {
+    margin: 0 0 var(--spacing-sm) 0;
+    font-weight: var(--font-semibold);
+    color: inherit;
+}
+
+/* 参与行表格样式 */
+.participants-table,
+.repayments-table {
+    border: 1px solid #e3e6f0;
+    border-radius: 4px;
+    margin: 10px 0;
+}
+
+.table-header {
+    display: grid;
+    grid-template-columns: 2fr 2fr 1fr;
+    background: #f8f9fc;
+    border-bottom: 1px solid #e3e6f0;
+    padding: 10px 15px;
+    font-weight: 600;
+    color: #5a5c69;
+}
+
+.participants-summary {
+    display: grid;
+    grid-template-columns: 2fr 2fr 1fr;
+    background: #f8f9fc;
+    border-top: 1px solid #e3e6f0;
+    padding: 10px 15px;
+    font-weight: 600;
+}
+
+/* 参与行行样式 - 行内还本架构 */
+.participant-row {
+    border: 1px solid #e3e6f0;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    background: #fefefe;
+}
+
+.participant-main-info {
+    display: grid;
+    grid-template-columns: 2fr 2fr 1fr;
+    gap: 10px;
+    padding: 15px;
+    align-items: center;
+    background: linear-gradient(135deg, #f8f9fc 0%, #ffffff 100%);
+    border-radius: 8px 8px 0 0;
+}
+
+.participant-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.participant-name,
+.participant-principal {
+    margin: 0;
+    border-radius: 6px;
+    border: 2px solid #e3e6f0;
+    transition: border-color 0.2s;
+    padding: 8px 12px;
+    font-size: 14px;
+    background: white;
+    color: #495057;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.participant-name:focus,
+.participant-principal:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+/* 参与行还本记录容器 */
+.participant-repayments {
+    background: #f8f9fc;
+    border-radius: 0 0 8px 8px;
+    min-height: 20px;
+}
+
+.participant-repayment-row {
+    padding: 12px 15px;
+    border-top: 1px solid #e3e6f0;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.participant-repayment-row:first-child {
+    border-top: none;
+}
+
+.repayment-fields {
+    display: grid;
+    grid-template-columns: auto 1fr auto 1fr auto;
+    gap: 10px;
+    align-items: center;
+}
+
+.repayment-fields label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #5a5c69;
+    white-space: nowrap;
+}
+
+.repayment-fields .form-control {
+    min-width: 120px;
+}
+
+.btn-outline-danger {
+    color: #dc3545;
+    background-color: transparent;
+    border-color: #dc3545;
+}
+
+.btn-outline-danger:hover {
+    color: white;
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+/* 还本记录行样式 */
+.repayment-row {
+    display: grid;
+    grid-template-columns: 2fr 2fr 1fr;
+    gap: 10px;
+    padding: 10px 15px;
+    border-bottom: 1px solid #e3e6f0;
+    align-items: center;
+}
+
+.repayment-row:last-child {
+    border-bottom: none;
+}
+
+.repayment-date,
+.repayment-amount {
+    margin: 0;
+}
+
+/* 自定义日期列表样式 */
+#custom-dates-list {
+    border: 1px solid #e3e6f0;
+    border-radius: 4px;
+    min-height: 60px;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+/* 结果展示样式 */
+.result-summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 8px;
+}
+
+.summary-title {
+    font-size: 14px;
+    opacity: 0.9;
+    margin-bottom: 8px;
+}
+
+.summary-value {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.results-tables {
+    margin-top: 20px;
+}
+
+.participant-results {
+    margin-bottom: 30px;
+}
+
+.participant-results h4 {
+    color: #5a5c69;
+    border-bottom: 2px solid #e3e6f0;
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+}
+
+.table th,
+.table td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e3e6f0;
+    font-size: 13px;
+}
+
+.table th {
+    background: #f8f9fc;
+    font-weight: 600;
+    color: #5a5c69;
+}
+
+.table-striped tbody tr:nth-child(odd) {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* 响应式布局 */
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .radio-group {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .result-summary-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .table-header,
+    .participants-summary {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+    
+    .table-header span,
+    .participants-summary span {
+        padding: 5px 0;
+    }
+}
+
+/* ======================================= */
+/* 子贷模式样式 */
+/* ======================================= */
+
+.tranche-notice {
+    margin-bottom: 20px;
+}
+
+.alert {
+    padding: 12px 16px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    margin-bottom: 16px;
+}
+
+.alert-info {
+    background-color: #d1ecf1;
+    border-color: #bee5eb;
+    color: #0c5460;
+}
+
+.tranche-participant {
+    border: 2px solid #e3e6f0;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    background: #f8f9fc;
+}
+
+.participant-header {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 6px 6px 0 0;
+    margin-bottom: 0;
+}
+
+.participant-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.tranche-participant .participant-name {
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 600;
+    min-width: 150px;
+}
+
+.tranche-participant .participant-name::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.participant-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.repayment-allocation {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.tranches-container {
+    padding: 16px;
+}
+
+.tranche-item {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.tranche-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.tranche-header h5 {
+    margin: 0;
+    color: #495057;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.tranche-details {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.tranche-rate-params {
+    margin-top: 8px;
+}
+
+.fixed-rate-params,
+.lpr-spread-params {
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 4px;
+    border: 1px solid #e9ecef;
+}
+
+.rate-hint {
+    font-size: 12px;
+    color: #6c757d;
+    margin-left: 8px;
+}
+
+.tranche-repayments {
+    margin-top: 16px;
+}
+
+.repayments-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.repayments-header label {
+    font-weight: 600;
+    color: #495057;
+    margin: 0;
+}
+
+.repayments-list {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 4px;
+    padding: 12px;
+    min-height: 50px;
+}
+
+.tranche-repayment-item {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+}
+
+.tranche-repayment-item:last-child {
+    margin-bottom: 0;
+}
+
+.participant-summary {
+    background: #e9ecef;
+    padding: 12px 16px;
+    border-radius: 0 0 6px 6px;
+    text-align: right;
+    font-weight: 600;
+    color: #495057;
+}
+
+.tranche-summary {
+    background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%);
+    color: white;
+    padding: 16px;
+    border-radius: 6px;
+    margin: 20px 0;
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+}
+
+.summary-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.summary-item span:first-child {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+.summary-item span:last-child {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.tranche-controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+/* 子贷专用表单样式 */
+.tranche-item .form-group {
+    margin-bottom: 12px;
+}
+
+.tranche-item .form-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6c757d;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.tranche-item input,
+.tranche-item select {
+    padding: 6px 8px;
+    font-size: 14px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    width: 100%;
+}
+
+.tranche-item input:focus,
+.tranche-item select:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+    outline: none;
+}
+
+/* ======================================= */
+/* 子贷结果显示样式 */
+/* ======================================= */
+
+.tranche-participant-results {
+    margin-bottom: 40px;
+    border: 2px solid #e3e6f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.participant-header-results {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    color: white;
+    padding: 16px 20px;
+    margin: 0;
+}
+
+.participant-header-results h3 {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.participant-allocation-info {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.allocation-badge {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.tranche-results {
+    background: #f8f9fc;
+    border-bottom: 1px solid #e3e6f0;
+    padding: 0;
+}
+
+.tranche-results:last-child {
+    border-bottom: none;
+}
+
+.tranche-title {
+    background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%);
+    color: white;
+    margin: 0;
+    padding: 12px 20px 8px 20px;
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.tranche-subtitle {
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0.9;
+}
+
+.tranche-info-bar {
+    background: rgba(28, 200, 138, 0.1);
+    padding: 8px 20px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(28, 200, 138, 0.2);
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    color: #495057;
+    font-weight: 500;
+}
+
+.info-item::before {
+    content: "●";
+    color: #1cc88a;
+    margin-right: 6px;
+    font-size: 8px;
+}
+
+.tranche-table {
+    margin: 0;
+    background: white;
+}
+
+.tranche-table th {
+    background: #e9ecef;
+    color: #495057;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 8px;
+    text-align: center;
+}
+
+.tranche-table td {
+    padding: 8px;
+    font-size: 12px;
+    text-align: center;
+    border-bottom: 1px solid #f1f3f4;
+}
+
+.tranche-table tbody tr:hover {
+    background-color: rgba(28, 200, 138, 0.05);
+}
+
+/* 传统模式结果样式优化 */
+.participant-results:not(.tranche-participant-results) {
+    border: 1px solid #e3e6f0;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.participant-results:not(.tranche-participant-results) h4 {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    margin: 0;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.participant-results:not(.tranche-participant-results) .table-responsive {
+    margin: 0;
+}
+
+.participant-results:not(.tranche-participant-results) .table {
+    margin: 0;
+}
+
+/* 汇总卡片样式增强 */
+.result-summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.summary-card {
+    text-align: center;
+    padding: 20px 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.summary-title {
+    font-size: 13px;
+    opacity: 0.9;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.summary-value {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .participant-info {
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+    }
+    
+    .participant-controls {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .tranche-summary {
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .tranche-controls {
+        flex-direction: column;
+    }
+    
+    .tranche-info-bar {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .tranche-title {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+    
+    .result-summary-cards {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    
+    .tranche-table th,
+    .tranche-table td {
+        padding: 6px 4px;
+        font-size: 11px;
+    }
+    
+    /* 计息工具栏响应式 */
+    .header-toolbar {
+        margin-top: 15px;
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .calculation-tools .tools-group {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 10px;
+    }
+    
+    .calculation-tools .tools-label {
+        width: 100%;
+        text-align: center;
+        margin-bottom: 8px;
+    }
+    
+    .calculation-tools .btn {
+        margin: 2px;
+        flex: 0 0 auto;
+    }
+    
+    /* 模块头部响应式 */
+    .module-header {
+        flex-direction: column;
+        text-align: center;
+        padding: 15px;
+    }
+}
+
+/* ======================================= */
+/* 新增提款样式 */
+/* ======================================= */
+
+.participant-drawdowns {
+    margin-top: 15px;
+    border-top: 1px solid #e9ecef;
+    padding-top: 15px;
+}
+
+.participant-drawdown-row {
+    background: #f0f8f0;
+    border: 1px solid #c3e6c3;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 12px;
+    position: relative;
+}
+
+.participant-drawdown-row::before {
+    content: "💰 新增提款";
+    position: absolute;
+    top: -8px;
+    left: 15px;
+    background: #28a745;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.drawdown-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.drawdown-basic-info {
+    display: grid;
+    grid-template-columns: auto 1fr auto 1fr;
+    gap: 8px 15px;
+    align-items: center;
+}
+
+.drawdown-basic-info label {
+    font-weight: 600;
+    color: #495057;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.drawdown-basic-info input {
+    padding: 6px 10px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.drawdown-rate-settings {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+}
+
+.drawdown-rate-settings label {
+    display: block;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.radio-group-inline {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.radio-group-inline input[type="radio"] {
+    margin-right: 5px;
+}
+
+.radio-group-inline label {
+    font-weight: 400;
+    margin-bottom: 0;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.drawdown-custom-rate {
+    margin-top: 12px;
+    padding: 12px;
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+}
+
+.custom-rate-mode {
+    margin-bottom: 12px;
+}
+
+.custom-rate-mode label {
+    display: block;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.custom-rate-mode select {
+    width: 200px;
+    padding: 6px 10px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.custom-rate-params {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.custom-rate-params input {
+    width: 200px;
+    padding: 6px 10px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.rate-hint {
+    font-size: 12px;
+    color: #6c757d;
+    font-style: italic;
+}
+
+.lpr-params-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.lpr-params-row .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.lpr-params-row label {
+    font-weight: 600;
+    color: #495057;
+    font-size: 13px;
+}
+
+.lpr-params-row input,
+.lpr-params-row select {
+    padding: 6px 10px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.drawdown-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.drawdown-actions button {
+    padding: 4px 12px;
+    font-size: 12px;
+}
+
+/* 新增提款按钮样式 */
+.btn-outline-success {
+    color: #28a745;
+    border-color: #28a745;
+}
+
+.btn-outline-success:hover {
+    color: #fff;
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+/* 响应式设计 - 新增提款 */
+@media (max-width: 768px) {
+    .drawdown-basic-info {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    
+    .radio-group-inline {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+    }
+    
+    .lpr-params-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .custom-rate-params input,
+    .custom-rate-mode select {
+        width: 100%;
+    }
+}

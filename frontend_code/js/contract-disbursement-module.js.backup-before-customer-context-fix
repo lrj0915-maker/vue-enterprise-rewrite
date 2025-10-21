@@ -1,0 +1,487 @@
+/**
+ * 【合同支用】模块前端逻辑
+ * 负责合同支用模块的界面渲染和API交互
+ */
+
+class ContractDisbursementModule {
+    constructor() {
+        this.apiBaseUrl = '/api/modules/contract-disbursement';
+        this.currentCompany = null;
+        this.isGenerating = false;
+    }
+
+    /**
+     * 渲染模块界面
+     */
+    render() {
+        const moduleContent = document.getElementById('module-content-wrapper');
+        if (!moduleContent) {
+            console.error('找不到模块内容容器');
+            return;
+        }
+
+        moduleContent.innerHTML = `
+            <div class="contract-disbursement-container">
+                <!-- 模块标题 -->
+                <div class="module-header">
+                    <h2 class="module-title">
+                        <i class="fas fa-file-contract"></i>
+                        合同支用业务
+                    </h2>
+                    <p class="module-description">一键生成完整的合同支用业务文档集</p>
+                </div>
+
+                <!-- 公司选择区域 -->
+                <div class="company-selection-section">
+                    <div class="section-header">
+                        <h3><i class="fas fa-building"></i> 选择客户公司</h3>
+                    </div>
+                    <div class="company-selector">
+                        <select id="company-select" class="form-select">
+                            <option value="">请选择客户公司...</option>
+                        </select>
+                        <button id="refresh-companies" class="btn btn-secondary">
+                            <i class="fas fa-sync-alt"></i> 刷新
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 业务资料清单 -->
+                <div class="business-materials-section" style="display: none;">
+                    <!-- 需客户准备资料 -->
+                    <div class="materials-group">
+                        <div class="section-header">
+                            <h3><i class="fas fa-user-check"></i> 需客户准备资料</h3>
+                        </div>
+                        <div class="materials-list">
+                            <div class="material-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>营业执照副本（加盖公章）</span>
+                            </div>
+                            <div class="material-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>法定代表人身份证复印件</span>
+                            </div>
+                            <div class="material-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>公司章程</span>
+                            </div>
+                            <div class="material-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>近三年财务报表</span>
+                            </div>
+                            <div class="material-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>银行开户许可证</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 行内准备资料 -->
+                    <div class="materials-group">
+                        <div class="section-header">
+                            <h3><i class="fas fa-building-columns"></i> 行内准备资料</h3>
+                        </div>
+                        <div class="materials-list">
+                            <div class="material-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>客户信用评级报告</span>
+                            </div>
+                            <div class="material-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>贷款审批意见书</span>
+                            </div>
+                            <div class="material-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>风险评估报告</span>
+                            </div>
+                            <div class="material-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>担保措施确认函</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 需发送客户资料 -->
+                    <div class="materials-group">
+                        <div class="section-header">
+                            <h3><i class="fas fa-paper-plane"></i> 需发送客户资料</h3>
+                            <p class="section-subtitle">以下文档可一键生成并发送给客户</p>
+                        </div>
+                        <div class="document-generation-area">
+                            <div class="generation-buttons">
+                                <button id="generate-all-docs" class="btn btn-primary btn-large">
+                                    <i class="fas fa-magic"></i>
+                                    一键生成全部文档
+                                </button>
+                            </div>
+                            
+                            <div class="document-list">
+                                <div class="document-item">
+                                    <div class="doc-info">
+                                        <i class="fas fa-file-word"></i>
+                                        <span class="doc-name">借款人决议</span>
+                                        <span class="doc-desc">公司内部决议文件</span>
+                                    </div>
+                                    <button class="btn btn-outline-primary btn-sm generate-single" data-template="borrower-resolution">
+                                        生成
+                                    </button>
+                                </div>
+                                
+                                <div class="document-item">
+                                    <div class="doc-info">
+                                        <i class="fas fa-file-word"></i>
+                                        <span class="doc-name">提款申请书</span>
+                                        <span class="doc-desc">资金提取申请文件</span>
+                                    </div>
+                                    <button class="btn btn-outline-primary btn-sm generate-single" data-template="withdrawal-application">
+                                        生成
+                                    </button>
+                                </div>
+                                
+                                <div class="document-item">
+                                    <div class="doc-info">
+                                        <i class="fas fa-file-word"></i>
+                                        <span class="doc-name">条件落实情况表</span>
+                                        <span class="doc-desc">贷款条件确认文件</span>
+                                    </div>
+                                    <button class="btn btn-outline-primary btn-sm generate-single" data-template="condition-implementation">
+                                        生成
+                                    </button>
+                                </div>
+                                
+                                <div class="document-item">
+                                    <div class="doc-info">
+                                        <i class="fas fa-file-word"></i>
+                                        <span class="doc-name">配偶知晓函</span>
+                                        <span class="doc-desc">配偶知情确认文件</span>
+                                    </div>
+                                    <button class="btn btn-outline-primary btn-sm generate-single" data-template="spouse-notification">
+                                        生成
+                                    </button>
+                                </div>
+                                
+                                <div class="document-item">
+                                    <div class="doc-info">
+                                        <i class="fas fa-file-excel"></i>
+                                        <span class="doc-name">信贷业务申请书</span>
+                                        <span class="doc-desc">正式业务申请表格</span>
+                                    </div>
+                                    <button class="btn btn-outline-primary btn-sm generate-single" data-template="credit-application">
+                                        生成
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 生成状态显示 -->
+                <div id="generation-status" class="generation-status" style="display: none;">
+                    <div class="status-content">
+                        <div class="loading-spinner"></div>
+                        <span class="status-text">正在生成文档...</span>
+                    </div>
+                </div>
+
+                <!-- 生成结果显示 -->
+                <div id="generation-result" class="generation-result" style="display: none;">
+                    <div class="result-header">
+                        <h4><i class="fas fa-check-circle text-success"></i> 文档生成完成</h4>
+                    </div>
+                    <div class="result-content">
+                        <p class="result-summary">已成功生成 <span id="file-count">0</span> 个文档文件</p>
+                        <div class="result-path">
+                            <strong>保存路径：</strong>
+                            <code id="output-path"></code>
+                        </div>
+                        <div class="result-files">
+                            <strong>生成的文件：</strong>
+                            <ul id="generated-files-list"></ul>
+                        </div>
+                        <div class="result-actions">
+                            <button id="open-output-folder" class="btn btn-success">
+                                <i class="fas fa-folder-open"></i>
+                                打开文件夹
+                            </button>
+                            <button id="generate-again" class="btn btn-outline-primary">
+                                <i class="fas fa-redo"></i>
+                                重新生成
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        this.bindEvents();
+        this.loadCompanies();
+    }
+
+    /**
+     * 绑定事件监听器
+     */
+    bindEvents() {
+        // 公司选择事件
+        const companySelect = document.getElementById('company-select');
+        if (companySelect) {
+            companySelect.addEventListener('change', (e) => {
+                this.onCompanySelected(e.target.value);
+            });
+        }
+
+        // 刷新公司列表
+        const refreshBtn = document.getElementById('refresh-companies');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', () => {
+                this.loadCompanies();
+            });
+        }
+
+        // 一键生成全部文档
+        const generateAllBtn = document.getElementById('generate-all-docs');
+        if (generateAllBtn) {
+            generateAllBtn.addEventListener('click', () => {
+                this.generateAllDocuments();
+            });
+        }
+
+        // 单个文档生成按钮
+        const generateSingleBtns = document.querySelectorAll('.generate-single');
+        generateSingleBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const template = e.target.getAttribute('data-template');
+                this.generateSingleDocument(template);
+            });
+        });
+
+        // 重新生成按钮
+        const generateAgainBtn = document.getElementById('generate-again');
+        if (generateAgainBtn) {
+            generateAgainBtn.addEventListener('click', () => {
+                this.hideResults();
+                this.generateAllDocuments();
+            });
+        }
+    }
+
+    /**
+     * 加载公司列表
+     */
+    async loadCompanies() {
+        try {
+            const response = await fetch('/api/companies');
+            const result = await response.json();
+
+            if (result.success && result.data) {
+                this.populateCompanySelect(result.data);
+            } else {
+                this.showError('加载公司列表失败');
+            }
+        } catch (error) {
+            console.error('加载公司列表错误:', error);
+            this.showError('加载公司列表时发生错误');
+        }
+    }
+
+    /**
+     * 填充公司选择下拉框
+     */
+    populateCompanySelect(companies) {
+        const companySelect = document.getElementById('company-select');
+        if (!companySelect) return;
+
+        // 清空现有选项
+        companySelect.innerHTML = '<option value="">请选择客户公司...</option>';
+
+        // 添加公司选项
+        companies.forEach(company => {
+            const option = document.createElement('option');
+            option.value = company.company_name;
+            option.textContent = company.company_name;
+            companySelect.appendChild(option);
+        });
+    }
+
+    /**
+     * 公司选择事件处理
+     */
+    onCompanySelected(companyName) {
+        this.currentCompany = companyName;
+
+        const businessSection = document.querySelector('.business-materials-section');
+        if (businessSection) {
+            if (companyName) {
+                businessSection.style.display = 'block';
+                this.hideResults();
+            } else {
+                businessSection.style.display = 'none';
+            }
+        }
+    }
+
+    /**
+     * 生成全部文档
+     */
+    async generateAllDocuments() {
+        if (!this.currentCompany) {
+            this.showError('请先选择客户公司');
+            return;
+        }
+
+        if (this.isGenerating) {
+            return;
+        }
+
+        this.isGenerating = true;
+        this.showGenerationStatus('正在生成全部文档...');
+
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/generate`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    company_name: this.currentCompany
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                this.showGenerationResult(result.data);
+            } else {
+                this.showError(result.message || '文档生成失败');
+            }
+        } catch (error) {
+            console.error('生成文档错误:', error);
+            this.showError('生成文档时发生错误');
+        } finally {
+            this.isGenerating = false;
+            this.hideGenerationStatus();
+        }
+    }
+
+    /**
+     * 生成单个文档
+     */
+    async generateSingleDocument(template) {
+        // 目前使用相同的API生成全部文档
+        // 后续可以扩展为单独的API接口
+        await this.generateAllDocuments();
+    }
+
+    /**
+     * 显示生成状态
+     */
+    showGenerationStatus(message) {
+        const statusDiv = document.getElementById('generation-status');
+        const statusText = statusDiv?.querySelector('.status-text');
+
+        if (statusDiv && statusText) {
+            statusText.textContent = message;
+            statusDiv.style.display = 'block';
+        }
+
+        // 禁用生成按钮
+        this.setGenerationButtonsEnabled(false);
+    }
+
+    /**
+     * 隐藏生成状态
+     */
+    hideGenerationStatus() {
+        const statusDiv = document.getElementById('generation-status');
+        if (statusDiv) {
+            statusDiv.style.display = 'none';
+        }
+
+        // 启用生成按钮
+        this.setGenerationButtonsEnabled(true);
+    }
+
+    /**
+     * 显示生成结果
+     */
+    showGenerationResult(data) {
+        const resultDiv = document.getElementById('generation-result');
+        const fileCountSpan = document.getElementById('file-count');
+        const outputPathCode = document.getElementById('output-path');
+        const filesList = document.getElementById('generated-files-list');
+
+        if (resultDiv && fileCountSpan && outputPathCode && filesList) {
+            // 更新文件数量
+            fileCountSpan.textContent = data.generated_files.length;
+
+            // 更新输出路径
+            outputPathCode.textContent = data.output_path;
+
+            // 更新文件列表
+            filesList.innerHTML = '';
+            data.generated_files.forEach(filename => {
+                const li = document.createElement('li');
+                li.innerHTML = `<i class="fas fa-file"></i> ${filename}`;
+                filesList.appendChild(li);
+            });
+
+            // 显示结果区域
+            resultDiv.style.display = 'block';
+
+            // 滚动到结果区域
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
+    /**
+     * 隐藏生成结果
+     */
+    hideResults() {
+        const resultDiv = document.getElementById('generation-result');
+        if (resultDiv) {
+            resultDiv.style.display = 'none';
+        }
+    }
+
+    /**
+     * 设置生成按钮启用状态
+     */
+    setGenerationButtonsEnabled(enabled) {
+        const buttons = document.querySelectorAll('#generate-all-docs, .generate-single');
+        buttons.forEach(btn => {
+            btn.disabled = !enabled;
+            if (enabled) {
+                btn.classList.remove('disabled');
+            } else {
+                btn.classList.add('disabled');
+            }
+        });
+    }
+
+    /**
+     * 显示错误信息
+     */
+    showError(message) {
+        // 使用现有的通知系统
+        if (window.showNotification) {
+            window.showNotification(message, 'error');
+        } else {
+            alert(message);
+        }
+    }
+
+    /**
+     * 显示成功信息
+     */
+    showSuccess(message) {
+        // 使用现有的通知系统
+        if (window.showNotification) {
+            window.showNotification(message, 'success');
+        } else {
+            alert(message);
+        }
+    }
+}
+
+// 导出模块类
+window.ContractDisbursementModule = ContractDisbursementModule;

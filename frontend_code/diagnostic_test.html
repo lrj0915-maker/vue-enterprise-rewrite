@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Service System Diagnostic</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .diagnostic-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover { background: #0056b3; }
+        .btn:disabled { background: #6c757d; cursor: not-allowed; }
+        .log-output {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="diagnostic-container">
+        <h1>🔧 Enterprise Service System Diagnostic</h1>
+        <p>This page will test all components of the customer selection and business module system.</p>
+        
+        <div class="test-section">
+            <h3>1. API Endpoint Tests</h3>
+            <button class="btn" onclick="testCompaniesAPI()">Test Companies API</button>
+            <button class="btn" onclick="testBusinessModulesAPI()">Test Business Modules API</button>
+            <div id="api-results"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>2. Customer Dropdown Test</h3>
+            <button class="btn" onclick="testCustomerDropdown()">Test Customer Loading</button>
+            <select id="test-customer-select" style="width: 100%; padding: 8px; margin: 10px 0;">
+                <option value="">-- Not loaded --</option>
+            </select>
+            <div id="dropdown-results"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>3. JavaScript Console Output</h3>
+            <button class="btn" onclick="clearConsole()">Clear Console</button>
+            <div id="console-log" class="log-output">Console output will appear here...</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>4. UnifiedCockpitManager Test</h3>
+            <button class="btn" onclick="testUnifiedManager()">Test Manager Initialization</button>
+            <div id="manager-results"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>5. Navigation Test</h3>
+            <button class="btn" onclick="openMainPage()">Open Main Cockpit Page</button>
+            <button class="btn" onclick="openTestPage()">Open Simple Test Page</button>
+        </div>
+    </div>
+
+    <script>
+        // Console capture
+        const consoleLog = document.getElementById('console-log');
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        function logToPage(type, ...args) {
+            const timestamp = new Date().toLocaleTimeString();
+            consoleLog.textContent += `[${timestamp}] [${type}] ${args.join(' ')}\n`;
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            logToPage('LOG', ...args);
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            logToPage('ERROR', ...args);
+        };
+        
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            logToPage('WARN', ...args);
+        };
+        
+        function clearConsole() {
+            consoleLog.textContent = 'Console cleared...\n';
+        }
+        
+        function showResult(containerId, type, message) {
+            const container = document.getElementById(containerId);
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.textContent = message;
+            container.appendChild(div);
+        }
+        
+        async function testCompaniesAPI() {
+            const container = document.getElementById('api-results');
+            container.innerHTML = '';
+            
+            try {
+                console.log('Testing companies API...');
+                const response = await fetch('/api/companies/list');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                console.log('Companies API response:', result);
+                
+                if (result.status === 'success' && result.data && result.data.length > 0) {
+                    showResult('api-results', 'success', `✅ Companies API working: ${result.data.length} companies found`);
+                    result.data.forEach(company => {
+                        console.log(`- ${company.company_name} (${company.id})`);
+                    });
+                } else {
+                    showResult('api-results', 'warning', '⚠️ Companies API returned empty data');
+                }
+            } catch (error) {
+                console.error('Companies API test failed:', error);
+                showResult('api-results', 'error', `❌ Companies API failed: ${error.message}`);
+            }
+        }
+        
+        async function testBusinessModulesAPI() {
+            const container = document.getElementById('api-results');
+            
+            try {
+                console.log('Testing business modules API...');
+                const response = await fetch('/api/business-modules');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                console.log('Business modules API response:', result);
+                
+                if (result.status === 'success' && result.data && result.data.length > 0) {
+                    showResult('api-results', 'success', `✅ Business Modules API working: ${result.data.length} modules found`);
+                    result.data.forEach(module => {
+                        console.log(`- ${module.display_name} (${module.module_name})`);
+                    });
+                } else {
+                    showResult('api-results', 'warning', '⚠️ Business Modules API returned empty data');
+                }
+            } catch (error) {
+                console.error('Business modules API test failed:', error);
+                showResult('api-results', 'error', `❌ Business Modules API failed: ${error.message}`);
+            }
+        }
+        
+        async function testCustomerDropdown() {
+            const container = document.getElementById('dropdown-results');
+            const select = document.getElementById('test-customer-select');
+            container.innerHTML = '';
+            
+            try {
+                console.log('Testing customer dropdown loading...');
+                const response = await fetch('/api/companies/list');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    select.innerHTML = '<option value="">-- Please select customer --</option>';
+                    result.data.forEach(company => {
+                        const option = document.createElement('option');
+                        option.value = company.id;
+                        option.textContent = company.company_name;
+                        select.appendChild(option);
+                    });
+                    
+                    showResult('dropdown-results', 'success', `✅ Dropdown populated with ${result.data.length} customers`);
+                    console.log('Dropdown test successful');
+                } else {
+                    throw new Error(result.message || 'API returned error status');
+                }
+            } catch (error) {
+                console.error('Dropdown test failed:', error);
+                showResult('dropdown-results', 'error', `❌ Dropdown test failed: ${error.message}`);
+                select.innerHTML = '<option value="">Failed to load</option>';
+            }
+        }
+        
+        function testUnifiedManager() {
+            const container = document.getElementById('manager-results');
+            container.innerHTML = '';
+            
+            try {
+                console.log('Testing UnifiedCockpitManager...');
+                
+                // Check if the manager class exists
+                if (typeof UnifiedCockpitManager !== 'undefined') {
+                    showResult('manager-results', 'success', '✅ UnifiedCockpitManager class is available');
+                } else {
+                    showResult('manager-results', 'warning', '⚠️ UnifiedCockpitManager class not found in this page');
+                }
+                
+                // Check for required DOM elements
+                const customerSelect = document.getElementById('customer-select');
+                if (customerSelect) {
+                    showResult('manager-results', 'success', '✅ customer-select element found');
+                } else {
+                    showResult('manager-results', 'warning', '⚠️ customer-select element not found in this page');
+                }
+                
+            } catch (error) {
+                console.error('Manager test failed:', error);
+                showResult('manager-results', 'error', `❌ Manager test failed: ${error.message}`);
+            }
+        }
+        
+        function openMainPage() {
+            console.log('Opening main cockpit page...');
+            window.open('/frontend/index_unified_cockpit.html', '_blank');
+        }
+        
+        function openTestPage() {
+            console.log('Opening simple test page...');
+            window.open('/frontend/test_dropdown.html', '_blank');
+        }
+        
+        // Auto-run basic tests on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Diagnostic page loaded, running initial tests...');
+            setTimeout(() => {
+                testCompaniesAPI();
+                setTimeout(() => testBusinessModulesAPI(), 1000);
+            }, 500);
+        });
+    </script>
+</body>
+</html>

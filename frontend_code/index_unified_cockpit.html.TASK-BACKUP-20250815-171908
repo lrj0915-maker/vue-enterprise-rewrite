@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业服务驾驶舱</title>
+    <link rel="stylesheet" href="css/cockpit.css">
+</head>
+<body>
+    <div class="cockpit-container">
+        <header class="cockpit-header">
+            <div class="header-content">
+                <h1 class="main-title"><span class="title-icon">🏢</span> 企业服务驾驶舱</h1>
+                <p class="subtitle">架构师简报V12.0 - 核心重建版本</p>
+            </div>
+        </header>
+
+        <main class="cockpit-main">
+            <!-- 原则二：前端状态的集中管理 - 所有舞台容器通过CSS .active类控制显示 -->
+
+            <!-- 舞台1：客户选择 -->
+            <div id="customer-selection-stage" class="stage-container active">
+                <div class="stage-header">
+                    <h2 class="stage-title"><span class="stage-icon">👥</span> 选择客户</h2>
+                </div>
+                <div class="customer-selector-container">
+                    <div class="selector-wrapper">
+                        <div class="smart-customer-selector">
+                            <input type="text"
+                                   id="customer-search-input"
+                                   class="customer-search-input"
+                                   placeholder="输入客户名称进行搜索..."
+                                   autocomplete="off">
+                            <div id="customer-dropdown" class="customer-dropdown hidden">
+                                <div class="dropdown-loading">正在加载客户...</div>
+                            </div>
+                            <input type="hidden" id="customer-select" value="">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 四象限待办事项模块 -->
+                <div class="quadrant-todo-module">
+                    <div class="module-header">
+                        <h3 class="module-title">
+                            <span class="module-icon">📋</span>
+                            四象限待办事项
+                        </h3>
+                    </div>
+
+                    <div class="quadrant-grid">
+                        <!-- 象限1：重要且紧急 -->
+                        <div class="quadrant-container" data-quadrant="1">
+                            <div class="quadrant-header urgent-important">
+                                <h4 class="quadrant-title">🔥 重要且紧急</h4>
+                                <button class="add-task-btn" data-action="add-task" data-quadrant="1" title="添加任务">
+                                    <span class="btn-icon">+</span>
+                                </button>
+                            </div>
+                            <div class="quadrant-content">
+                                <ul class="task-list" id="quadrant-1-tasks">
+                                    <!-- 任务项将动态插入这里 -->
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 象限2：重要但不紧急 -->
+                        <div class="quadrant-container" data-quadrant="2">
+                            <div class="quadrant-header important-not-urgent">
+                                <h4 class="quadrant-title">⭐ 重要但不紧急</h4>
+                                <button class="add-task-btn" data-action="add-task" data-quadrant="2" title="添加任务">
+                                    <span class="btn-icon">+</span>
+                                </button>
+                            </div>
+                            <div class="quadrant-content">
+                                <ul class="task-list" id="quadrant-2-tasks">
+                                    <!-- 任务项将动态插入这里 -->
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 象限3：紧急但不重要 -->
+                        <div class="quadrant-container" data-quadrant="3">
+                            <div class="quadrant-header urgent-not-important">
+                                <h4 class="quadrant-title">⚡ 紧急但不重要</h4>
+                                <button class="add-task-btn" data-action="add-task" data-quadrant="3" title="添加任务">
+                                    <span class="btn-icon">+</span>
+                                </button>
+                            </div>
+                            <div class="quadrant-content">
+                                <ul class="task-list" id="quadrant-3-tasks">
+                                    <!-- 任务项将动态插入这里 -->
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 象限4：既不重要也不紧急 -->
+                        <div class="quadrant-container" data-quadrant="4">
+                            <div class="quadrant-header not-urgent-not-important">
+                                <h4 class="quadrant-title">📝 既不重要也不紧急</h4>
+                                <button class="add-task-btn" data-action="add-task" data-quadrant="4" title="添加任务">
+                                    <span class="btn-icon">+</span>
+                                </button>
+                            </div>
+                            <div class="quadrant-content">
+                                <ul class="task-list" id="quadrant-4-tasks">
+                                    <!-- 任务项将动态插入这里 -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 舞台2：业务模块选择 -->
+            <div id="business-selection-stage" class="stage-container">
+                <div class="stage-header">
+                    <!-- 原则三：交互逻辑的统一委托 - 使用data-action属性 -->
+                    <button class="back-btn" data-action="go-back-to-customer-selection">← 返回客户选择</button>
+                    <h2 class="stage-title"><span class="stage-icon">⚙️</span> 业务模块选择</h2>
+                </div>
+                <div id="selected-customer-info" class="selected-customer-info"></div>
+                <div id="business-modules-container" class="business-modules-container">
+                    <div class="modules-grid"></div>
+                </div>
+            </div>
+
+            <!-- 舞台3：模块内容区域 -->
+            <div id="module-content-wrapper" class="stage-container">
+                <div class="stage-header">
+                    <button class="back-btn" data-action="go-back-to-business-selection">← 返回模块选择</button>
+                    <h2 class="stage-title"><span class="stage-icon">📋</span> 业务功能</h2>
+                </div>
+                <div id="module-content-area" class="module-content-area">
+                    <!-- 动态加载的模块内容将在此处显示 -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 添加任务模态框 -->
+    <div id="add-task-modal" class="modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title" class="modal-title">添加新任务</h3>
+                <button class="modal-close-btn" data-action="close-modal">
+                    <span class="close-icon">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="add-task-form" class="add-task-form">
+                    <div class="form-group">
+                        <label class="form-label" for="task-title-input">任务标题</label>
+                        <input type="text"
+                               id="task-title-input"
+                               class="form-control"
+                               placeholder="请输入任务标题..."
+                               required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="task-details-input">具体事项</label>
+                        <textarea id="task-details-input"
+                                  class="form-control"
+                                  placeholder="请输入详细的任务描述..."
+                                  rows="4"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="task-due-date-input">截止日期</label>
+                            <input type="date"
+                                   id="task-due-date-input"
+                                   class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="task-company-input">关联客户</label>
+                            <select id="task-company-input" class="form-control">
+                                <option value="">-- 选择客户 --</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">取消</button>
+                <button type="submit" class="btn btn-primary" data-action="submit-add-task">添加任务</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 原则三：统一的JavaScript控制器 -->
+    <!-- 业务模块脚本 - 必须在统一驾驶舱管理器之前加载 -->
+    <script src="js/deposit-services-module.js"></script>
+    <script src="js/contract-disbursement-module.js"></script>
+    <script src="js/unified-cockpit-manager.js"></script>
+</body>
+</html>

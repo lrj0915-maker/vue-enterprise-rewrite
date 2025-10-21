@@ -1,0 +1,116 @@
+// =====================================================
+// 贷后管理模块 - 最小可行版本 (测试用)
+// =====================================================
+
+class PostLoanManagementModule {
+    constructor() {
+        this.moduleContainer = null;
+        this.currentCompany = null;
+        this.currentCompanyId = null;
+        this.currentCompanyData = null;
+        this.currentPostLoanData = null;
+        
+        console.log('✅ 贷后管理模块类已加载 - 最小版本');
+    }
+
+    /**
+     * 模块点击处理 - 由统一驾驶舱管理器调用
+     */
+    handleModuleClick() {
+        console.log('🎯 贷后管理业务模块被点击');
+        
+        const customerSelect = document.getElementById('customer-select');
+        if (!customerSelect || !customerSelect.value) {
+            this.showErrorState('请先选择一个客户');
+            return;
+        }
+
+        this.currentCompanyId = customerSelect.value;
+        console.log('✅ 客户ID已设置:', this.currentCompanyId);
+        this.loadPostLoanModule(this.currentCompanyId);
+    }
+
+    /**
+     * 加载贷后管理模块
+     */
+    async loadPostLoanModule(companyId) {
+        try {
+            console.log(`🔍 开始加载贷后管理业务模块，客户ID: ${companyId}`);
+
+            this.moduleContainer = this.getModuleContainer();
+            if (!this.moduleContainer) {
+                throw new Error('无法找到模块容器');
+            }
+
+            // ✅ 使用统一端点获取客户数据
+            const response = await fetch(`/api/companies/${companyId}`);
+            const result = await response.json();
+            
+            if (result.status !== 'success') {
+                throw new Error(result.message || 'API调用失败');
+            }
+
+            this.currentCompanyData = result.data;
+            this.currentCompanyId = companyId;
+            
+            // 渲染简单界面
+            this.renderSimpleInterface();
+            
+        } catch (error) {
+            console.error('❌ 加载贷后管理模块失败:', error);
+            this.showErrorState('模块加载失败: ' + error.message);
+        }
+    }
+
+    /**
+     * 获取模块容器
+     */
+    getModuleContainer() {
+        const container = document.getElementById('module-content-area');
+        if (!container) {
+            console.error('❌ 未找到统一驾驶舱的模块容器 #module-content-area');
+            return null;
+        }
+        return container;
+    }
+
+    /**
+     * 渲染简单界面
+     */
+    renderSimpleInterface() {
+        if (!this.moduleContainer) return;
+        
+        this.moduleContainer.innerHTML = `
+            <div style="padding: 20px;">
+                <h2>✅ 贷后管理模块加载成功</h2>
+                <p>客户ID: ${this.currentCompanyId}</p>
+                <p>客户名称: ${this.currentCompanyData?.company_name || '未知'}</p>
+                <button onclick="alert('贷后管理功能正常工作！')" class="btn btn-primary">测试按钮</button>
+                <button onclick="window.location.reload()" class="btn btn-secondary">刷新页面</button>
+            </div>
+        `;
+        
+        console.log('✅ 贷后管理模块界面渲染完成');
+    }
+
+    /**
+     * 显示错误状态
+     */
+    showErrorState(message) {
+        if (this.moduleContainer) {
+            this.moduleContainer.innerHTML = `
+                <div style="padding: 20px; background: #ffebee; border-radius: 8px; margin: 20px;">
+                    <h3>❌ 模块加载失败</h3>
+                    <p>${message}</p>
+                    <button onclick="window.location.reload()" class="btn btn-secondary">刷新页面重试</button>
+                </div>
+            `;
+        }
+    }
+}
+
+// =====================================================
+// 全局实例创建
+// =====================================================
+console.log('🎯 创建贷后管理模块实例（最小版本）...');
+window.postLoanManagement = new PostLoanManagementModule();

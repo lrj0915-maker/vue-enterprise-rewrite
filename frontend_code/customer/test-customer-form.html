@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客户填写界面测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .test-title {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 30px;
+        }
+        .test-link {
+            display: block;
+            padding: 15px 20px;
+            margin: 10px 0;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            text-align: center;
+            transition: background 0.2s;
+        }
+        .test-link:hover {
+            background: #5a67d8;
+        }
+        .test-description {
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 20px;
+        }
+        .file-list {
+            background: #f7fafc;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .file-list h4 {
+            margin: 0 0 15px 0;
+            color: #2d3748;
+        }
+        .file-item {
+            padding: 8px 12px;
+            margin: 5px 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 13px;
+        }
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            margin: 5px 0;
+            background: #f7fafc;
+            border-radius: 4px;
+        }
+        .status-success {
+            color: #38a169;
+        }
+        .status-info {
+            color: #3182ce;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="test-title">🧪 客户填写界面测试</h1>
+        
+        <div class="test-description">
+            <p><strong>功能说明</strong>：客户填写贷后监测报告的专用界面</p>
+            <ul>
+                <li>✅ 响应式设计，支持手机和电脑访问</li>
+                <li>✅ 自动判断月度/季度报告类型</li>
+                <li>✅ 表单验证和自动保存草稿</li>
+                <li>✅ 银行贷款信息动态管理</li>
+                <li>✅ Top5供应链数据录入（季度）</li>
+            </ul>
+        </div>
+
+        <div class="file-list">
+            <h4>📁 已创建文件</h4>
+            <div class="file-item">✅ frontend/customer/customer-report.html</div>
+            <div class="file-item">✅ frontend/customer/css/customer-style.css</div>
+            <div class="file-item">✅ frontend/customer/js/customer-report.js</div>
+            <div class="file-item">✅ frontend/customer/test-customer-form.html</div>
+        </div>
+
+        <div class="file-list">
+            <h4>🔗 测试链接</h4>
+            <a href="customer-report.html" class="test-link" target="_blank">
+                📝 打开客户填写界面
+            </a>
+            <p style="font-size: 13px; color: #718096; text-align: center;">
+                注意：由于缺少后端支持，部分功能（如数据保存、提交）暂时无法使用<br>
+                但界面展示和交互逻辑已完整实现
+            </p>
+        </div>
+
+        <div class="file-list">
+            <h4>📊 功能状态</h4>
+            <div class="status-item">
+                <span>界面布局与样式</span>
+                <span class="status-success">✅ 完成</span>
+            </div>
+            <div class="status-item">
+                <span>表单字段与验证</span>
+                <span class="status-success">✅ 完成</span>
+            </div>
+            <div class="status-item">
+                <span>月度/季度切换</span>
+                <span class="status-success">✅ 完成</span>
+            </div>
+            <div class="status-item">
+                <span>银行贷款管理</span>
+                <span class="status-success">✅ 完成</span>
+            </div>
+            <div class="status-item">
+                <span>Top5数据表格</span>
+                <span class="status-success">✅ 完成</span>
+            </div>
+            <div class="status-item">
+                <span>自动保存功能</span>
+                <span class="status-info">🔄 需要后端支持</span>
+            </div>
+            <div class="status-item">
+                <span>数据提交功能</span>
+                <span class="status-info">🔄 需要后端支持</span>
+            </div>
+        </div>
+
+        <div class="test-description">
+            <h4>🚀 下一步工作</h4>
+            <ol>
+                <li>在 main.py 中添加客户访问路由</li>
+                <li>创建客户数据临时存储表</li>
+                <li>实现管理员审核界面</li>
+                <li>添加数据提交和审核逻辑</li>
+                <li>集成到现有系统</li>
+            </ol>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>显示问题修复测试</title>
+    
+    <!-- 引入必要的CSS -->
+    <link rel="stylesheet" href="/frontend/css/styles.css">
+    <link rel="stylesheet" href="/frontend/css/cockpit.css">
+    <link rel="stylesheet" href="/frontend/css/interest-engine-dashboard.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #f5f7fa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .test-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .test-header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .fix-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .fix-item {
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #10b981;
+            background: #f0fdf4;
+        }
+        
+        .fix-title {
+            font-weight: 600;
+            color: #065f46;
+            margin-bottom: 8px;
+        }
+        
+        .fix-description {
+            font-size: 0.9em;
+            color: #047857;
+            line-height: 1.4;
+        }
+        
+        .test-controls {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .test-btn {
+            padding: 8px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+        
+        .test-btn:hover {
+            background: #f3f4f6;
+        }
+        
+        .test-btn.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🔧 显示问题修复测试</h1>
+            <p>测试修复后的驾驶舱布局和显示效果</p>
+            
+            <div class="fix-summary">
+                <div class="fix-item">
+                    <div class="fix-title">✅ 布局比例优化</div>
+                    <div class="fix-description">左侧60% → 右侧40%，提供更多空间给右侧面板</div>
+                </div>
+                <div class="fix-item">
+                    <div class="fix-title">✅ 内容密度优化</div>
+                    <div class="fix-description">减少内边距，优化字体大小，提高空间利用率</div>
+                </div>
+                <div class="fix-item">
+                    <div class="fix-title">✅ 文本溢出处理</div>
+                    <div class="fix-description">添加文本截断和换行处理，防止内容被截断</div>
+                </div>
+                <div class="fix-item">
+                    <div class="fix-title">✅ 天数显示修复</div>
+                    <div class="fix-description">修复重复"天"字问题，使用独立ID避免冲突</div>
+                </div>
+                <div class="fix-item">
+                    <div class="fix-title">✅ 响应式优化</div>
+                    <div class="fix-description">添加1400px断点，在不同屏幕尺寸下自适应</div>
+                </div>
+                <div class="fix-item">
+                    <div class="fix-title">✅ 滚动优化</div>
+                    <div class="fix-description">右侧面板添加滚动条，防止内容超出视窗</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-controls">
+            <span>测试不同屏幕尺寸：</span>
+            <button class="test-btn active" onclick="setViewport('1600px')">大屏 (1600px)</button>
+            <button class="test-btn" onclick="setViewport('1400px')">中屏 (1400px)</button>
+            <button class="test-btn" onclick="setViewport('1200px')">小屏 (1200px)</button>
+            <button class="test-btn" onclick="setViewport('768px')">移动端 (768px)</button>
+        </div>
+        
+        <!-- 模块容器 -->
+        <div id="module-content-area"></div>
+    </div>
+
+    <!-- 引入模块脚本 -->
+    <script src="/frontend/modules/interest_engine/main.js"></script>
+    
+    <script>
+        // 模拟客户数据
+        const mockCustomerData = {
+            id: 'test-001',
+            company_id: 'test-001',
+            name: '四川省绵阳光电技术有限公司',
+            company_name: '四川省绵阳光电技术有限公司',
+            unified_social_credit_code: '91510700123456789X'
+        };
+
+        // 初始化模块
+        const interestEngine = new InterestEngineModule();
+        
+        // 等待DOM加载完成后初始化
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🚀 开始初始化显示修复测试...');
+            
+            try {
+                await interestEngine.init(mockCustomerData);
+                console.log('✅ 利息计算引擎初始化成功');
+                
+                // 填充一些测试数据
+                setTimeout(() => {
+                    fillTestData();
+                }, 1000);
+                
+            } catch (error) {
+                console.error('❌ 利息计算引擎初始化失败:', error);
+            }
+        });
+
+        function fillTestData() {
+            // 填充本金
+            const principalInput = document.getElementById('total-principal');
+            if (principalInput) {
+                principalInput.value = '20000000';
+                principalInput.dispatchEvent(new Event('input'));
+            }
+            
+            // 填充日期
+            const startDate = document.getElementById('start-date');
+            const endDate = document.getElementById('end-date');
+            if (startDate && endDate) {
+                startDate.value = '2025-03-03';
+                endDate.value = '2025-09-20';
+                startDate.dispatchEvent(new Event('change'));
+                endDate.dispatchEvent(new Event('change'));
+            }
+            
+            // 填充利率
+            const spreadInput = document.getElementById('spread-value');
+            if (spreadInput) {
+                spreadInput.value = '-60';
+                spreadInput.dispatchEvent(new Event('input'));
+            }
+            
+            console.log('📊 测试数据已填充');
+        }
+
+        function setViewport(width) {
+            // 更新按钮状态
+            document.querySelectorAll('.test-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 设置容器宽度
+            const container = document.querySelector('.test-container');
+            container.style.maxWidth = width;
+            container.style.transition = 'max-width 0.3s ease';
+            
+            console.log(`📱 视窗宽度设置为: ${width}`);
+        }
+    </script>
+</body>
+</html>

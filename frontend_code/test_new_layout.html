@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>利息计算引擎 - 新布局测试</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/interest-engine-new-layout.css">
+</head>
+<body>
+    <div class="container">
+        <h1>利息计算引擎 - 新布局测试</h1>
+        
+        <!-- 测试说明 -->
+        <div style="margin: 20px 0; padding: 15px; background: #e3f2fd; border-radius: 5px; border-left: 4px solid #2196f3;">
+            <h3>🎯 新布局特点</h3>
+            <ul>
+                <li>✅ 上下分割布局，而不是左右分割</li>
+                <li>✅ 参数设置区域铺满整个宽度</li>
+                <li>✅ 删除了右侧的快速结果预览、操作按钮、智能提示</li>
+                <li>✅ 点击计算后，详细结果显示在下方</li>
+                <li>✅ 网格布局自动适配不同屏幕尺寸</li>
+            </ul>
+        </div>
+        
+        <!-- 测试不同屏幕尺寸的按钮 -->
+        <div style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+            <h3>屏幕尺寸测试</h3>
+            <button onclick="setViewportWidth(1920)">1920px (大屏)</button>
+            <button onclick="setViewportWidth(1400)">1400px (中屏)</button>
+            <button onclick="setViewportWidth(1200)">1200px (小屏)</button>
+            <button onclick="setViewportWidth(768)">768px (平板)</button>
+            <button onclick="setViewportWidth(480)">480px (手机)</button>
+            <button onclick="showMockResults()" style="margin-left: 20px; background: #28a745; color: white;">显示模拟结果</button>
+        </div>
+        
+        <div id="interest-engine-container"></div>
+    </div>
+
+    <script src="modules/interest_engine/main.js"></script>
+    <script>
+        // 模拟客户数据
+        const mockCustomerData = {
+            customer_id: 'TEST001',
+            customer_name: '测试客户有限公司',
+            customer_type: 'corporate'
+        };
+
+        // 初始化利息计算引擎
+        const container = document.getElementById('interest-engine-container');
+        const interestEngine = new InterestEngine(container);
+        interestEngine.setCustomerData(mockCustomerData);
+
+        // 屏幕尺寸测试函数
+        function setViewportWidth(width) {
+            document.body.style.width = width + 'px';
+            document.body.style.margin = '0 auto';
+            document.body.style.border = '2px solid #007bff';
+            console.log(`设置视窗宽度为: ${width}px`);
+        }
+
+        // 模拟计算结果显示
+        function showMockResults() {
+            const resultsSection = document.getElementById('results-section');
+            const loadingState = document.getElementById('loading-state');
+            const resultsSummary = document.getElementById('results-summary');
+            const resultsDetails = document.getElementById('results-details');
+            
+            if (loadingState) loadingState.style.display = 'none';
+            if (resultsSummary) {
+                resultsSummary.style.display = 'block';
+                resultsSummary.innerHTML = `
+                    <div class="result-summary-cards">
+                        <div class="summary-card">
+                            <div class="summary-title">应计利息</div>
+                            <div class="summary-value">35,000.00 元</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-title">计息天数</div>
+                            <div class="summary-value">366 天</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-title">执行利率</div>
+                            <div class="summary-value">3.5000%</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-title">本金金额</div>
+                            <div class="summary-value">1,000,000.00 元</div>
+                        </div>
+                    </div>
+                `;
+            }
+            if (resultsDetails) {
+                resultsDetails.style.display = 'block';
+                resultsDetails.innerHTML = `
+                    <div class="results-table">
+                        <h4>分段计息明细</h4>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>起息日</th>
+                                    <th>结息日</th>
+                                    <th>本金(元)</th>
+                                    <th>利率</th>
+                                    <th>天数</th>
+                                    <th>利息(元)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>2024-01-01</td>
+                                    <td>2024-12-31</td>
+                                    <td>1,000,000.00</td>
+                                    <td>3.5000%</td>
+                                    <td>366</td>
+                                    <td>35,000.00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        }
+
+        // 添加一些测试数据
+        setTimeout(() => {
+            // 设置一些默认值用于测试
+            const startDate = document.getElementById('start-date');
+            const endDate = document.getElementById('end-date');
+            const principal = document.getElementById('total-principal');
+            const fixedRate = document.getElementById('fixed-rate');
+            
+            if (startDate) startDate.value = '2024-01-01';
+            if (endDate) endDate.value = '2024-12-31';
+            if (principal) principal.value = '1000000';
+            if (fixedRate) fixedRate.value = '0.035';
+            
+            // 触发天数计算
+            if (interestEngine.updateDaysDisplay) {
+                interestEngine.updateDaysDisplay();
+            }
+        }, 500);
+
+        // 绑定计算按钮
+        setTimeout(() => {
+            const calculateBtn = document.getElementById('calculate-btn');
+            if (calculateBtn) {
+                calculateBtn.addEventListener('click', showMockResults);
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,701 @@
+/**
+ * 合同支用业务模块 - 严格遵循协定存款模块的成功架构
+ * 完全重构版本，基于项目标准实现
+ */
+
+class ContractDisbursementModule {
+    constructor() {
+        this.currentCompanyId = null;
+        this.currentCompanyData = null;
+        this.moduleContainer = null;
+    }
+
+    /**
+     * 初始化模块 - 绑定事件监听器
+     */
+    init() {
+        console.log('🚀 初始化合同支用业务模块...');
+        this.bindModuleEvents();
+    }
+
+    /**
+     * 绑定模块事件 - 简化版本，只处理模块内部事件
+     */
+    bindModuleEvents() {
+        console.log('🔗 [DEBUG] 绑定合同支用模块事件监听器');
+
+        // 注释：文档生成事件现在由统一驾驶舱管理器统一处理
+        // 通过 data-action 属性分发到相应的模块方法
+
+        console.log('✅ [DEBUG] 合同支用模块事件监听器绑定完成');
+    }
+
+    /**
+     * 处理模块点击事件
+     */
+    handleModuleClick() {
+        console.log('🎯 [DEBUG] 合同支用业务模块被点击 - 开始处理');
+
+        // 详细调试信息
+        console.log('🔍 [DEBUG] 检查客户选择状态...');
+        const customerSelect = document.getElementById('customer-select');
+        console.log('🔍 [DEBUG] customer-select元素:', customerSelect);
+        console.log('🔍 [DEBUG] customer-select值:', customerSelect ? customerSelect.value : 'N/A');
+
+        if (!customerSelect || !customerSelect.value) {
+            console.error('❌ [DEBUG] 客户未选择，终止处理');
+            alert('请先选择一个客户');
+            return;
+        }
+
+        this.currentCompanyId = customerSelect.value;
+        console.log('✅ [DEBUG] 客户ID已设置:', this.currentCompanyId);
+        console.log('🚀 [DEBUG] 开始加载合同支用模块...');
+        this.loadContractDisbursementModule(this.currentCompanyId);
+    }
+
+    /**
+     * 加载合同支用业务模块界面
+     */
+    async loadContractDisbursementModule(companyId) {
+        try {
+            console.log(`🔍 [DEBUG] 开始加载合同支用业务模块，客户ID: ${companyId}`);
+
+            // 获取模块容器
+            console.log('🔍 [DEBUG] 获取模块容器...');
+            this.moduleContainer = this.getOrCreateModuleContainer();
+            console.log('🔍 [DEBUG] 模块容器:', this.moduleContainer);
+
+            if (!this.moduleContainer) {
+                throw new Error('无法获取模块容器');
+            }
+
+            // 显示加载状态
+            console.log('🔍 [DEBUG] 显示加载状态...');
+            this.showLoadingState();
+
+            // 调用API获取客户详情
+            const response = await fetch(`/api/companies/${companyId}`);
+
+            if (!response.ok) {
+                throw new Error(`API请求失败: ${response.status} ${response.statusText}`);
+            }
+
+            const data = await response.json();
+
+            if (data.status !== 'success') {
+                throw new Error(data.message || 'API返回错误状态');
+            }
+
+            this.currentCompanyData = data.data;
+            console.log('🔍 API返回的公司数据:', this.currentCompanyData);
+
+            // 安全获取公司名称，处理可能的数据结构差异
+            let companyName = '未知客户';
+            try {
+                if (this.currentCompanyData && this.currentCompanyData.company_info && this.currentCompanyData.company_info.company_name) {
+                    companyName = this.currentCompanyData.company_info.company_name;
+                } else if (this.currentCompanyData && this.currentCompanyData.company_name) {
+                    companyName = this.currentCompanyData.company_name;
+                }
+            } catch (error) {
+                console.warn('⚠️ 获取公司名称时出错，使用默认值:', error);
+            }
+
+            this.currentCompany = {
+                id: companyId,
+                name: companyName
+            };
+
+            console.log('✅ 设置的当前公司信息:', this.currentCompany);
+
+            // 渲染模块界面
+            console.log('🔍 [DEBUG] 开始渲染模块界面...');
+            this.renderModuleInterface();
+
+            console.log('✅ [DEBUG] 合同支用业务模块加载完成');
+
+        } catch (error) {
+            console.error('❌ 加载合同支用业务模块失败:', error);
+            this.showErrorState(error.message);
+        }
+    }
+
+    /**
+     * 获取或创建模块容器（与协定存款模块保持一致）
+     */
+    getOrCreateModuleContainer() {
+        // 使用统一驾驶舱的模块内容区域
+        const container = document.getElementById('module-content-area');
+
+        if (!container) {
+            console.error('❌ 未找到统一驾驶舱的模块容器 #module-content-area');
+            return null;
+        }
+
+        console.log('✅ 找到统一驾驶舱模块容器');
+        return container;
+    }
+
+    /**
+     * 显示加载状态
+     */
+    showLoadingState() {
+        if (this.moduleContainer) {
+            this.moduleContainer.innerHTML = `
+                <div class="loading-container" style="text-align: center; padding: 50px;">
+                    <div class="loading-spinner" style="margin: 20px auto; width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #667eea; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                    <p>正在加载合同支用业务模块...</p>
+                </div>
+                <style>
+                @keyframes spin {
+                    0% { transform: rotate(0deg); }
+                    100% { transform: rotate(360deg); }
+                }
+                </style>
+            `;
+        }
+    }
+
+    /**
+     * 显示错误状态界面
+     */
+    showErrorState(errorMessage) {
+        if (this.moduleContainer) {
+            this.moduleContainer.innerHTML = `
+                <div class="card" style="margin: 20px; padding: 20px; background: #ffebee; border-radius: 8px;">
+                    <h3>❌ 模块加载失败</h3>
+                    <p>错误信息: ${errorMessage}</p>
+                    <button class="btn btn-secondary" data-action="go-back-to-module-selection">← 返回模块选择</button>
+                    <button class="btn btn-primary" data-action="retry-contract-disbursement" data-company-id="${this.currentCompanyId}">重试</button>
+                </div>
+            `;
+        }
+    }
+
+    /**
+     * 渲染模块界面 - 严格遵循协定存款模块的成功模式
+     */
+    async renderModuleInterface() {
+        console.log('🎨 [DEBUG] renderModuleInterface 方法开始执行');
+        console.log('🔍 [DEBUG] 当前公司数据:', this.currentCompanyData);
+        console.log('🔍 [DEBUG] 模块容器:', this.moduleContainer);
+
+        if (!this.currentCompanyData) {
+            console.error('❌ [DEBUG] 当前公司数据为空');
+            throw new Error('当前公司数据为空');
+        }
+
+        if (!this.moduleContainer) {
+            console.error('❌ [DEBUG] 模块容器为空');
+            throw new Error('模块容器为空');
+        }
+
+        const companyInfo = this.currentCompanyData.company_info;
+        console.log('🔍 [DEBUG] 提取的公司信息:', companyInfo);
+
+        if (!companyInfo) {
+            console.error('❌ [DEBUG] 公司信息为空');
+            throw new Error('公司信息为空');
+        }
+
+        this.moduleContainer.innerHTML = `
+            <!-- 固定资料清单 - 合同支用模块 -->
+            <div class="fixed-task-checklist">
+                <div class="checklist-title">📋 合同支用资料清单</div>
+                <div class="checklist-content">
+                    <!-- 第一排：客户需要准备的资料 -->
+                    <div class="task-item" data-task="business-license">
+                        <input type="checkbox" class="task-checkbox" id="check-business-license">
+                        <span class="task-text">1-1. 营业执照副本（加盖公章）</span>
+                    </div>
+                    <div class="task-item" data-task="legal-id">
+                        <input type="checkbox" class="task-checkbox" id="check-legal-id">
+                        <span class="task-text">1-2. 法定代表人身份证复印件</span>
+                    </div>
+                    <div class="task-item" data-task="company-charter">
+                        <input type="checkbox" class="task-checkbox" id="check-company-charter">
+                        <span class="task-text">1-3. 公司章程</span>
+                    </div>
+                    <div class="task-item" data-task="financial-reports">
+                        <input type="checkbox" class="task-checkbox" id="check-financial-reports">
+                        <span class="task-text">1-4. 近三年财务报表</span>
+                    </div>
+                    <div class="task-item" data-task="bank-permit">
+                        <input type="checkbox" class="task-checkbox" id="check-bank-permit">
+                        <span class="task-text">1-5. 银行开户许可证</span>
+                    </div>
+
+                    <!-- 区分标识 -->
+                    <div style="text-align: center; margin: 15px 0; padding: 8px; background: rgba(103, 126, 234, 0.1); border-radius: 6px; font-size: 13px; color: #667eea; font-weight: 600;">
+                        下述需要准备后提供给客户：
+                    </div>
+
+                    <!-- 第二排：系统生成后需要提供给客户的资料 -->
+                    <div class="task-item" data-task="borrower-resolution">
+                        <input type="checkbox" class="task-checkbox" id="check-borrower-resolution">
+                        <span class="task-text">2-1. 借款人决议</span>
+                    </div>
+                    <div class="task-item" data-task="withdrawal-application">
+                        <input type="checkbox" class="task-checkbox" id="check-withdrawal-application">
+                        <span class="task-text">2-2. 提款申请书</span>
+                    </div>
+                    <div class="task-item" data-task="condition-implementation">
+                        <input type="checkbox" class="task-checkbox" id="check-condition-implementation">
+                        <span class="task-text">2-3. 条件落实情况表</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <!-- 模块标题 -->
+                <div class="card-header">
+                    <button class="btn btn-secondary" data-action="go-back-to-module-selection">← 返回模块选择</button>
+                    <h2 class="card-title">📋 合同支用业务 - ${companyInfo.company_name}</h2>
+                </div>
+
+                <!-- 客户信息显示区域 -->
+                <div class="card" style="margin-bottom: 20px;">
+                    <h3>🏢 当前客户</h3>
+                    <p style="font-size: 18px; font-weight: 600; color: #667eea; margin: 10px 0;">${companyInfo.company_name}</p>
+                </div>
+
+                <!-- 信息补充功能区域 -->
+                <div class="card" id="info-supplement-section">
+                    <h3>📝 信息补充</h3>
+                    <p style="color: #6c757d; font-size: 14px; margin: 5px 0 15px 0;">完善以下信息以提高文档生成质量</p>
+
+                    <div id="missing-fields-container">
+                        <!-- 动态生成的缺失字段表单将在这里显示 -->
+                    </div>
+
+                    <div style="text-align: center; margin: 15px 0;">
+                        <button id="check-missing-info" class="btn btn-outline-primary" onclick="contractDisbursementModule.checkMissingInfo()">
+                            🔍 检查缺失信息
+                        </button>
+                        <button id="save-supplement-info" class="btn btn-success" style="display: none;" onclick="contractDisbursementModule.saveSupplementInfo()">
+                            💾 保存补充信息
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 文档生成功能区域 -->
+                <div class="card">
+                    <h3>📤 文档生成功能</h3>
+                    <p style="color: #6c757d; font-size: 14px; margin: 5px 0 15px 0;">以下文档可一键生成并发送给客户</p>
+
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <button id="generate-all-docs" class="btn btn-primary" data-action="generate-all-docs" style="padding: 12px 24px; font-size: 16px;">
+                            ✨ 一键生成全部文档
+                        </button>
+                    </div>
+
+                    <div style="display: grid; gap: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f8f9fa; border-radius: 6px;">
+                            <div>
+                                <span style="font-weight: 600;">📄 借款人决议</span>
+                                <small style="display: block; color: #6c757d;">公司内部决议文件</small>
+                            </div>
+                            <button class="btn btn-outline-primary btn-sm" data-action="generate-single-doc" data-template="borrower-resolution">
+                                生成
+                            </button>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f8f9fa; border-radius: 6px;">
+                            <div>
+                                <span style="font-weight: 600;">📄 提款申请书</span>
+                                <small style="display: block; color: #6c757d;">资金提取申请文件</small>
+                            </div>
+                            <button class="btn btn-outline-primary btn-sm" data-action="generate-single-doc" data-template="withdrawal-application">
+                                生成
+                            </button>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f8f9fa; border-radius: 6px;">
+                            <div>
+                                <span style="font-weight: 600;">📄 条件落实情况表</span>
+                                <small style="display: block; color: #6c757d;">贷款条件确认文件</small>
+                            </div>
+                            <button class="btn btn-outline-primary btn-sm" data-action="generate-single-doc" data-template="condition-implementation">
+                                生成
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 生成状态显示 -->
+                <div id="generation-status" style="display: none; text-align: center; padding: 20px;">
+                    <div style="margin: 20px auto; width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #667eea; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                    <p>正在生成文档...</p>
+                </div>
+
+                <!-- 生成结果显示 -->
+                <div id="generation-result" class="card" style="display: none;">
+                    <h4>✅ 文档生成完成</h4>
+                    <p>已成功生成 <span id="file-count">0</span> 个文档文件</p>
+                    <div>
+                        <strong>保存路径：</strong>
+                        <code id="output-path"></code>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // 绑定资料清单勾选事件
+        this.bindChecklistEvents();
+
+        // 隐藏HTML中的固定返回按钮，因为模块有自己的返回按钮
+        this.hideFixedBackButton();
+
+        console.log('✅ 合同支用模块界面渲染完成');
+    }
+
+    /**
+     * 生成全部文档
+     */
+    async generateAllDocuments() {
+        if (!this.currentCompanyData) {
+            alert('请先选择客户公司');
+            return;
+        }
+
+        console.log('🎯 开始生成全部文档');
+        this.showGenerationStatus();
+
+        try {
+            const response = await fetch('/api/modules/contract-disbursement/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    company_name: this.currentCompanyData.company_info.company_name,
+                    company_id: this.currentCompanyId
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                this.showGenerationResult(result.data);
+            } else {
+                this.showError(result.message || '文档生成失败');
+            }
+        } catch (error) {
+            console.error('生成文档错误:', error);
+            this.showError('生成文档时发生错误');
+        }
+    }
+
+    /**
+     * 生成单个文档
+     */
+    async generateSingleDocument(template) {
+        if (!this.currentCompanyData) {
+            alert('请先选择客户公司');
+            return;
+        }
+
+        console.log(`🎯 开始生成单个文档: ${template}`);
+        this.showGenerationStatus();
+
+        try {
+            const response = await fetch('/api/modules/contract-disbursement/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    template: template,
+                    company_name: this.currentCompanyData.company_info.company_name,
+                    company_id: this.currentCompanyId
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                this.showGenerationResult(result.data);
+            } else {
+                this.showError(result.message || '文档生成失败');
+            }
+        } catch (error) {
+            console.error('生成文档错误:', error);
+            this.showError('生成文档时发生错误');
+        }
+    }
+
+    /**
+     * 显示生成状态
+     */
+    showGenerationStatus() {
+        const statusDiv = document.getElementById('generation-status');
+        const resultDiv = document.getElementById('generation-result');
+
+        if (statusDiv) statusDiv.style.display = 'block';
+        if (resultDiv) resultDiv.style.display = 'none';
+    }
+
+    /**
+     * 显示生成结果
+     */
+    showGenerationResult(data) {
+        const statusDiv = document.getElementById('generation-status');
+        const resultDiv = document.getElementById('generation-result');
+        const fileCountSpan = document.getElementById('file-count');
+        const outputPathCode = document.getElementById('output-path');
+
+        if (statusDiv) statusDiv.style.display = 'none';
+        if (resultDiv) resultDiv.style.display = 'block';
+        if (fileCountSpan) fileCountSpan.textContent = data.file_count || 0;
+        if (outputPathCode) outputPathCode.textContent = data.output_path || '';
+    }
+
+    /**
+     * 显示错误信息
+     */
+    showError(message) {
+        const statusDiv = document.getElementById('generation-status');
+        if (statusDiv) statusDiv.style.display = 'none';
+        alert(message);
+    }
+
+    /**
+     * 绑定资料清单勾选事件
+     */
+    bindChecklistEvents() {
+        // 为所有勾选框绑定事件
+        const checkboxes = this.moduleContainer.querySelectorAll('.fixed-task-checklist .task-checkbox');
+
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', (e) => {
+                const taskItem = e.target.closest('.task-item');
+                const taskId = taskItem.getAttribute('data-task');
+
+                if (e.target.checked) {
+                    taskItem.classList.add('completed');
+                    console.log(`✅ 合同支用资料项目已勾选: ${taskId}`);
+
+                    // 保存勾选状态到本地存储
+                    this.saveChecklistState(taskId, true);
+                } else {
+                    taskItem.classList.remove('completed');
+                    console.log(`⬜ 合同支用资料项目已取消: ${taskId}`);
+
+                    // 保存勾选状态到本地存储
+                    this.saveChecklistState(taskId, false);
+                }
+
+                // 检查是否所有项目都已勾选
+                this.checkAllItemsCompleted();
+            });
+        });
+
+        // 加载之前保存的勾选状态
+        this.loadChecklistState();
+    }
+
+    /**
+     * 保存勾选状态到本地存储
+     */
+    saveChecklistState(taskId, isChecked) {
+        const storageKey = `contract_disbursement_checklist_${this.currentCompanyId}`;
+        let checklistState = JSON.parse(localStorage.getItem(storageKey) || '{}');
+        checklistState[taskId] = isChecked;
+        localStorage.setItem(storageKey, JSON.stringify(checklistState));
+    }
+
+    /**
+     * 从本地存储加载勾选状态
+     */
+    loadChecklistState() {
+        const storageKey = `contract_disbursement_checklist_${this.currentCompanyId}`;
+        const checklistState = JSON.parse(localStorage.getItem(storageKey) || '{}');
+
+        Object.keys(checklistState).forEach(taskId => {
+            const checkbox = this.moduleContainer.querySelector(`[data-task="${taskId}"] .task-checkbox`);
+            const taskItem = this.moduleContainer.querySelector(`[data-task="${taskId}"]`);
+
+            if (checkbox && taskItem) {
+                checkbox.checked = checklistState[taskId];
+                if (checklistState[taskId]) {
+                    taskItem.classList.add('completed');
+                }
+            }
+        });
+    }
+
+    /**
+     * 检查是否所有项目都已勾选
+     */
+    checkAllItemsCompleted() {
+        const checkboxes = this.moduleContainer.querySelectorAll('.fixed-task-checklist .task-checkbox');
+        const checkedBoxes = this.moduleContainer.querySelectorAll('.fixed-task-checklist .task-checkbox:checked');
+
+        if (checkboxes.length > 0 && checkedBoxes.length === checkboxes.length) {
+            console.log('🎉 所有合同支用资料项目已完成！');
+            // 可以在这里添加完成提示或其他逻辑
+        }
+    }
+
+    /**
+     * 隐藏HTML中的固定返回按钮
+     */
+    hideFixedBackButton() {
+        const fixedBackButton = document.querySelector('#module-content-wrapper .stage-header .back-btn');
+        if (fixedBackButton) {
+            fixedBackButton.style.display = 'none';
+            console.log('✅ 已隐藏固定返回按钮，使用模块自定义返回按钮');
+        }
+    }
+
+    /**
+     * 显示HTML中的固定返回按钮（模块卸载时恢复）
+     */
+    showFixedBackButton() {
+        const fixedBackButton = document.querySelector('#module-content-wrapper .stage-header .back-btn');
+        if (fixedBackButton) {
+            fixedBackButton.style.display = '';
+            console.log('✅ 已恢复固定返回按钮显示');
+        }
+    }
+
+    /**
+     * 检查缺失信息
+     */
+    async checkMissingInfo() {
+        if (!this.currentCompanyData) {
+            alert('请先选择客户公司');
+            return;
+        }
+
+        console.log('🔍 检查缺失信息...');
+
+        try {
+            const response = await fetch(`/api/companies/${this.currentCompanyId}/missing-fields`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                this.displayMissingFields(result.data.missing_fields);
+            } else {
+                console.error('检查缺失信息失败:', result.message);
+                alert('检查缺失信息失败: ' + result.message);
+            }
+        } catch (error) {
+            console.error('检查缺失信息错误:', error);
+            alert('检查缺失信息时发生错误');
+        }
+    }
+
+    /**
+     * 显示缺失字段表单
+     */
+    displayMissingFields(missingFields) {
+        const container = document.getElementById('missing-fields-container');
+        const saveButton = document.getElementById('save-supplement-info');
+
+        if (missingFields.length === 0) {
+            container.innerHTML = '<p style="color: #28a745; text-align: center;">✅ 所有必要信息已完整，可以直接生成文档</p>';
+            saveButton.style.display = 'none';
+            return;
+        }
+
+        let formHtml = '<div class="missing-fields-form">';
+        formHtml += '<h4 style="color: #dc3545; margin-bottom: 15px;">⚠️ 以下信息需要补充：</h4>';
+
+        missingFields.forEach(field => {
+            formHtml += `
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 5px;">${field.display_name}：</label>
+                    <input type="${field.input_type || 'text'}"
+                           id="supplement-${field.field_name}"
+                           class="form-control supplement-input"
+                           placeholder="${field.placeholder || '请输入' + field.display_name}"
+                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    <small style="color: #6c757d;">${field.description || ''}</small>
+                </div>
+            `;
+        });
+
+        formHtml += '</div>';
+        container.innerHTML = formHtml;
+        saveButton.style.display = 'inline-block';
+    }
+
+    /**
+     * 保存补充信息
+     */
+    async saveSupplementInfo() {
+        if (!this.currentCompanyData) {
+            alert('请先选择客户公司');
+            return;
+        }
+
+        const supplementInputs = document.querySelectorAll('.supplement-input');
+        const supplementData = {};
+
+        supplementInputs.forEach(input => {
+            const fieldName = input.id.replace('supplement-', '');
+            const value = input.value.trim();
+            if (value) {
+                supplementData[fieldName] = value;
+            }
+        });
+
+        if (Object.keys(supplementData).length === 0) {
+            alert('请至少填写一个字段');
+            return;
+        }
+
+        console.log('💾 保存补充信息:', supplementData);
+
+        try {
+            const response = await fetch(`/api/companies/${this.currentCompanyId}/supplement-info`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(supplementData)
+            });
+
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                alert('✅ 信息保存成功！');
+                // 重新检查缺失信息
+                this.checkMissingInfo();
+                // 重新加载公司数据
+                this.loadContractDisbursementModule(this.currentCompanyId);
+            } else {
+                console.error('保存补充信息失败:', result.message);
+                alert('保存失败: ' + result.message);
+            }
+        } catch (error) {
+            console.error('保存补充信息错误:', error);
+            alert('保存时发生错误');
+        }
+    }
+
+}
+
+// 导出模块类
+window.ContractDisbursementModule = ContractDisbursementModule;
+
+// 创建全局实例，严格遵循协定存款模块的成功模式
+const contractDisbursementModule = new ContractDisbursementModule();
+window.contractDisbursementModule = contractDisbursementModule;
+
+// 页面加载完成后初始化
+document.addEventListener('DOMContentLoaded', () => {
+    contractDisbursementModule.init();
+});
+
+// 调试信息
+console.log('✅ 合同支用模块类已加载', typeof ContractDisbursementModule);
+console.log('✅ 合同支用模块全局实例已创建', typeof contractDisbursementModule);

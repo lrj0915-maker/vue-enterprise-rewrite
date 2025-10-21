@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报告详细审查</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/admin-review.css">
+</head>
+<body>
+    <div class="review-detail-container">
+        <!-- 页面标题和操作 -->
+        <div class="page-header">
+            <div class="header-left">
+                <button class="btn btn-secondary" onclick="window.history.back()">← 返回列表</button>
+                <div class="breadcrumb">
+                    <span>待审核报告</span> > <span id="company-name-breadcrumb">详细审查</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="report-status" id="report-status">待审核</div>
+            </div>
+        </div>
+
+        <!-- 报告基本信息 -->
+        <div class="report-info-section">
+            <h2 id="report-title">报告详细审查</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">客户名称：</span>
+                    <span class="info-value" id="company-name">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">报告期间：</span>
+                    <span class="info-value" id="report-period">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">提交时间：</span>
+                    <span class="info-value" id="submit-time">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">报告类型：</span>
+                    <span class="info-value" id="report-type">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据内容展示区域 -->
+        <div class="data-sections" id="data-sections">
+            <!-- 动态渲染各个数据区块 -->
+        </div>
+
+        <!-- 审核操作区域 -->
+        <div class="review-actions">
+            <div class="actions-header">
+                <h3>审核操作</h3>
+            </div>
+            <div class="actions-content">
+                <div class="action-buttons">
+                    <button class="btn btn-info btn-md" onclick="adminReviewModule.compareDataChanges(adminReviewModule.currentReportData)" id="compare-btn">
+                        📊 数据对比
+                    </button>
+                    <button class="btn btn-warning btn-md" onclick="adminReviewModule.displaySmartAlerts(adminReviewModule.generateSmartAlerts(adminReviewModule.currentReportData))" id="smart-alerts-btn">
+                        🧠 智能提醒
+                    </button>
+                    <button class="btn btn-success btn-lg" onclick="adminReviewModule.approveReport()" id="approve-btn">
+                        ✓ 审核通过
+                    </button>
+                    <button class="btn btn-danger btn-lg" onclick="adminReviewModule.rejectReport()" id="reject-btn">
+                        ✗ 审核拒绝
+                    </button>
+                </div>
+                <div class="reject-reason" id="reject-reason-section" style="display: none;">
+                    <label>拒绝原因：</label>
+                    <textarea id="reject-reason" rows="3" placeholder="请输入拒绝原因..."></textarea>
+                    <div class="reason-actions">
+                        <button class="btn btn-secondary" onclick="adminReviewModule.cancelReject()">取消</button>
+                        <button class="btn btn-danger" onclick="adminReviewModule.confirmReject()">确认拒绝</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载状态 -->
+        <div id="loading-detail" class="loading-state">
+            <div class="spinner"></div>
+            <div>正在加载报告详情...</div>
+        </div>
+
+        <!-- 错误状态 -->
+        <div id="error-state" class="error-state" style="display: none;">
+            <div class="error-icon">⚠️</div>
+            <div class="error-title">加载失败</div>
+            <div class="error-desc">无法加载报告详情，请检查报告ID是否正确</div>
+            <button class="btn btn-primary" onclick="adminReviewModule.retryLoad()">重试</button>
+        </div>
+    </div>
+
+    <script src="/js/admin-review.js"></script>
+    <script>
+        // 页面加载时自动获取报告详情
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const reportId = urlParams.get('id');
+            if (reportId) {
+                adminReviewModule.loadReportDetail(reportId);
+            } else {
+                document.getElementById('error-state').style.display = 'block';
+                document.getElementById('loading-detail').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

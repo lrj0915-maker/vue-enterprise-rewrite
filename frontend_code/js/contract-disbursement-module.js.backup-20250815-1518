@@ -1,0 +1,793 @@
+/**
+ * 【合同支用】模块前端逻辑
+ * 负责合同支用模块的界面渲染和API交互
+ * 备份时间：2025-08-15 15:10 - 修复前备份
+ */
+
+class ContractDisbursementModule {
+    constructor() {
+        this.apiBaseUrl = '/api/modules/contract-disbursement';
+        this.currentCompany = null;
+        this.isGenerating = false;
+    }
+
+    /**
+     * 处理模块点击事件 - 遵循项目标准模式
+     */
+    handleModuleClick() {
+        console.log('📋 合同支用业务模块被点击');
+
+        // 获取当前选中的公司ID（遵循项目标准模式）
+        const customerSelect = document.getElementById('customer-select');
+        if (!customerSelect || !customerSelect.value) {
+            alert('请先选择一个客户');
+            return;
+        }
+
+        this.currentCompanyId = customerSelect.value;
+        this.loadContractDisbursementModule(this.currentCompanyId);
+    }
+
+    /**
+     * 加载合同支用业务模块界面
+     */
+    async loadContractDisbursementModule(companyId) {
+        try {
+            console.log(`🔍 加载合同支用业务模块: ${companyId}`);
+
+            // 获取模块容器
+            this.moduleContainer = this.getOrCreateModuleContainer();
+
+            // 显示加载状态
+            this.showLoadingState();
+
+            // 调用API获取客户详情
+            const response = await fetch(`/api/companies/${companyId}`);
+
+            if (!response.ok) {
+                throw new Error(`API请求失败: ${response.status} ${response.statusText}`);
+            }
+
+            const data = await response.json();
+
+            if (data.status !== 'success') {
+                throw new Error(data.message || 'API返回错误状态');
+            }
+
+            this.currentCompanyData = data.data;
+            console.log('🔍 API返回的公司数据:', this.currentCompanyData);
+
+            // 安全获取公司名称，处理可能的数据结构差异
+            let companyName = '未知客户';
+            try {
+                if (this.currentCompanyData && this.currentCompanyData.company_info && this.currentCompanyData.company_info.company_name) {
+                    companyName = this.currentCompanyData.company_info.company_name;
+                } else if (this.currentCompanyData && this.currentCompanyData.company_name) {
+                    companyName = this.currentCompanyData.company_name;
+                }
+            } catch (error) {
+                console.warn('⚠️ 获取公司名称时出错，使用默认值:', error);
+            }
+
+            this.currentCompany = {
+                id: companyId,
+                name: companyName
+            };
+
+            console.log('✅ 设置的当前公司信息:', this.currentCompany);
+
+            // 渲染模块界面
+            this.renderModuleContent();
+
+            console.log('✅ 合同支用业务模块加载完成');
+
+        } catch (error) {
+            console.error('❌ 加载合同支用业务模块失败:', error);
+            this.showErrorState(error.message);
+        }
+    }
+
+    /**
+     * 渲染模块界面 - 兼容统一驾驶舱管理器的直接调用
+     * 遵循项目标准的客户上下文传递模式
+     */
+    render() {
+        console.log('📋 合同支用模块render方法被调用');
+
+        // 详细调试信息
+        console.log('🔍 调试信息:');
+        console.log('  - typeof unifiedCockpitManager:', typeof unifiedCockpitManager);
+        console.log('  - unifiedCockpitManager存在:', typeof unifiedCockpitManager !== 'undefined');
+        if (typeof unifiedCockpitManager !== 'undefined') {
+            console.log('  - unifiedCockpitManager.currentCustomer:', unifiedCockpitManager.currentCustomer);
+        }
+        console.log('  - this.currentCompany:', this.currentCompany);
+
+        // 遵循项目标准：从统一驾驶舱管理器获取客户信息
+        if (!this.currentCompany && typeof unifiedCockpitManager !== 'undefined' && unifiedCockpitManager.currentCustomer) {
+            this.currentCompany = {
+                id: unifiedCockpitManager.currentCustomer.id,
+                name: unifiedCockpitManager.currentCustomer.name
+            };
+            console.log(`✅ 从统一驾驶舱获取客户信息: ${this.currentCompany.name}`);
+        }
+
+        // 如果仍然没有客户信息，尝试从customer-select元素获取
+        if (!this.currentCompany) {
+            console.log('⚠️ 未从统一驾驶舱获取到客户信息，尝试从customer-select获取');
+            const customerSelect = document.getElementById('customer-select');
+            console.log('  - customer-select元素:', customerSelect);
+            console.log('  - customer-select.value:', customerSelect ? customerSelect.value : 'N/A');
+
+            if (customerSelect && customerSelect.value) {
+                console.log(`🔍 从customer-select获取客户ID: ${customerSelect.value}`);
+                this.currentCompanyId = customerSelect.value;
+                // 显示加载状态并异步加载客户数据
+                this.showLoadingInContent();
+                this.loadContractDisbursementModule(this.currentCompanyId);
+                return;
+            } else {
+                console.error('❌ 无法获取客户信息');
+                console.error('  - 统一驾驶舱管理器状态:', typeof unifiedCockpitManager !== 'undefined' ? unifiedCockpitManager.currentCustomer : '未定义');
+                console.error('  - customer-select状态:', customerSelect ? customerSelect.value : '元素不存在');
+                this.showErrorState('请先选择客户，然后重新进入模块。');
+                return;
+            }
+        }
+
+        // 有客户信息时，直接渲染界面
+        console.log(`✅ 准备渲染界面，客户: ${this.currentCompany.name}`);
+        this.renderModuleContent();
+    }
+
+    /**
+     * 渲染模块内容
+     */
+    renderModuleContent() {
+        console.log('🎨 开始渲染模块内容');
+
+        // 等待DOM完全加载
+        if (document.readyState === 'loading') {
+            console.log('⏳ DOM正在加载，等待完成...');
+            document.addEventListener('DOMContentLoaded', () => {
+                this.renderModuleContent();
+            });
+            return;
+        }
+
+        const moduleContent = document.getElementById('module-content-area');
+        if (!moduleContent) {
+            console.error('❌ 找不到模块内容容器 module-content-area');
+            // 尝试查找其他可能的容器
+            const alternativeContainers = ['content-area', 'main-content', 'module-container'];
+            for (const containerId of alternativeContainers) {
+                const container = document.getElementById(containerId);
+                if (container) {
+                    console.log(`✅ 找到替代容器: ${containerId}`);
+                    container.innerHTML = '<div id="module-content-area"></div>';
+                    this.renderModuleContent();
+                    return;
+                }
+            }
+            console.error('❌ 无法找到任何可用的内容容器');
+            return;
+        }
+
+        console.log('✅ 找到模块内容容器:', moduleContent);
+
+        // 安全获取客户名称，提供默认值
+        const customerName = this.currentCompany ? this.currentCompany.name : '未知客户';
+        console.log('📝 客户名称:', customerName);
+
+        // 先尝试简化的模板来测试基本功能
+        try {
+            moduleContent.innerHTML = `
+                <style>
+                    .contract-disbursement-container {
+                        max-width: 1200px;
+                        margin: 0 auto;
+                        padding: 20px;
+                        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                    }
+                    .module-header {
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        padding: 30px;
+                        border-radius: 12px;
+                        margin-bottom: 30px;
+                        text-align: center;
+                    }
+                    .module-title {
+                        margin: 0 0 10px 0;
+                        font-size: 28px;
+                        font-weight: 600;
+                    }
+                    .module-description {
+                        margin: 0;
+                        font-size: 16px;
+                        opacity: 0.9;
+                    }
+                    .customer-info-section {
+                        margin-bottom: 30px;
+                    }
+                    .info-card {
+                        background: white;
+                        border: 1px solid #e1e5e9;
+                        border-radius: 8px;
+                        padding: 20px;
+                        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                    }
+                    .info-card h3 {
+                        margin: 0 0 10px 0;
+                        color: #495057;
+                        font-size: 18px;
+                    }
+                    .customer-name {
+                        font-size: 20px;
+                        font-weight: 600;
+                        color: #667eea;
+                        margin: 0;
+                    }
+                    .business-materials-section {
+                        display: grid;
+                        grid-template-columns: 1fr 1fr;
+                        gap: 30px;
+                        margin-bottom: 30px;
+                    }
+                    .materials-group {
+                        background: white;
+                        border: 1px solid #e1e5e9;
+                        border-radius: 8px;
+                        overflow: hidden;
+                        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                    }
+                    .section-header {
+                        background: #f8f9fa;
+                        padding: 20px;
+                        border-bottom: 1px solid #e1e5e9;
+                    }
+                    .section-header h3 {
+                        margin: 0 0 5px 0;
+                        color: #495057;
+                        font-size: 18px;
+                    }
+                    .section-subtitle {
+                        margin: 0;
+                        color: #6c757d;
+                        font-size: 14px;
+                    }
+                    .materials-list {
+                        padding: 20px;
+                    }
+                    .material-item {
+                        display: flex;
+                        align-items: center;
+                        padding: 10px 0;
+                        border-bottom: 1px solid #f1f3f4;
+                    }
+                    .material-item:last-child {
+                        border-bottom: none;
+                    }
+                    .material-item i {
+                        color: #28a745;
+                        margin-right: 10px;
+                        width: 16px;
+                    }
+                    .document-generation-area {
+                        padding: 20px;
+                    }
+                    .generation-buttons {
+                        text-align: center;
+                        margin-bottom: 20px;
+                    }
+                    .btn {
+                        display: inline-block;
+                        padding: 12px 24px;
+                        border: none;
+                        border-radius: 6px;
+                        font-size: 14px;
+                        font-weight: 500;
+                        text-decoration: none;
+                        cursor: pointer;
+                        transition: all 0.2s;
+                    }
+                    .btn-primary {
+                        background: #667eea;
+                        color: white;
+                    }
+                    .btn-primary:hover {
+                        background: #5a6fd8;
+                        transform: translateY(-1px);
+                    }
+                    .btn-large {
+                        padding: 16px 32px;
+                        font-size: 16px;
+                    }
+                    .document-list {
+                        display: grid;
+                        gap: 15px;
+                    }
+                    .document-item {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        padding: 15px;
+                        background: #f8f9fa;
+                        border-radius: 6px;
+                        border: 1px solid #e9ecef;
+                    }
+                    .doc-info {
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                    }
+                    .doc-info i {
+                        color: #667eea;
+                        width: 20px;
+                    }
+                    .doc-name {
+                        font-weight: 600;
+                        color: #495057;
+                    }
+                    .doc-desc {
+                        color: #6c757d;
+                        font-size: 12px;
+                        margin-left: 10px;
+                    }
+                    .btn-outline-primary {
+                        background: transparent;
+                        color: #667eea;
+                        border: 1px solid #667eea;
+                    }
+                    .btn-outline-primary:hover {
+                        background: #667eea;
+                        color: white;
+                    }
+                    .btn-sm {
+                        padding: 8px 16px;
+                        font-size: 12px;
+                    }
+                    @media (max-width: 768px) {
+                        .business-materials-section {
+                            grid-template-columns: 1fr;
+                        }
+                    }
+                </style>
+                <div class="contract-disbursement-container">
+                    <!-- 模块标题 -->
+                    <div class="module-header">
+                        <h2 class="module-title">
+                            📋 合同支用业务
+                        </h2>
+                        <p class="module-description">为 ${customerName} 提供合同支用与放款管理服务</p>
+                    </div>
+
+                    <!-- 客户信息显示区域 -->
+                    <div class="customer-info-section">
+                        <div class="info-card">
+                            <h3><i class="fas fa-building"></i> 当前客户</h3>
+                            <p class="customer-name">${customerName}</p>
+                        </div>
+                    </div>
+
+                    <!-- 业务资料清单 -->
+                    <div class="business-materials-section">
+                        <!-- 需客户准备资料 -->
+                        <div class="materials-group">
+                            <div class="section-header">
+                                <h3><i class="fas fa-user-check"></i> 需客户准备资料</h3>
+                            </div>
+                            <div class="materials-list">
+                                <div class="material-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>营业执照副本（加盖公章）</span>
+                                </div>
+                                <div class="material-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>法定代表人身份证复印件</span>
+                                </div>
+                                <div class="material-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>公司章程</span>
+                                </div>
+                                <div class="material-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>近三年财务报表</span>
+                                </div>
+                                <div class="material-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>银行开户许可证</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 文档生成区域 -->
+                        <div class="materials-group">
+                            <div class="section-header">
+                                <h3><i class="fas fa-paper-plane"></i> 需发送客户资料</h3>
+                                <p class="section-subtitle">以下文档可一键生成并发送给客户</p>
+                            </div>
+                            <div class="document-generation-area">
+                                <div class="generation-buttons">
+                                    <button id="generate-all-docs" class="btn btn-primary btn-large">
+                                        <i class="fas fa-magic"></i>
+                                        一键生成全部文档
+                                    </button>
+                                </div>
+
+                                <div class="document-list">
+                                    <div class="document-item">
+                                        <div class="doc-info">
+                                            <i class="fas fa-file-word"></i>
+                                            <span class="doc-name">借款人决议</span>
+                                            <span class="doc-desc">公司内部决议文件</span>
+                                        </div>
+                                        <button class="btn btn-outline-primary btn-sm generate-single" data-template="borrower-resolution">
+                                            生成
+                                        </button>
+                                    </div>
+
+                                    <div class="document-item">
+                                        <div class="doc-info">
+                                            <i class="fas fa-file-word"></i>
+                                            <span class="doc-name">提款申请书</span>
+                                            <span class="doc-desc">资金提取申请文件</span>
+                                        </div>
+                                        <button class="btn btn-outline-primary btn-sm generate-single" data-template="withdrawal-application">
+                                            生成
+                                        </button>
+                                    </div>
+
+                                    <div class="document-item">
+                                        <div class="doc-info">
+                                            <i class="fas fa-file-word"></i>
+                                            <span class="doc-name">条件落实情况表</span>
+                                            <span class="doc-desc">贷款条件确认文件</span>
+                                        </div>
+                                        <button class="btn btn-outline-primary btn-sm generate-single" data-template="condition-implementation">
+                                            生成
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 生成状态显示 -->
+                    <div id="generation-status" class="generation-status" style="display: none;">
+                        <div class="status-content">
+                            <div class="loading-spinner"></div>
+                            <span class="status-text">正在生成文档...</span>
+                        </div>
+                    </div>
+
+                    <!-- 生成结果显示 -->
+                    <div id="generation-result" class="generation-result" style="display: none;">
+                        <div class="result-header">
+                            <h4><i class="fas fa-check-circle text-success"></i> 文档生成完成</h4>
+                        </div>
+                        <div class="result-content">
+                            <p class="result-summary">已成功生成 <span id="file-count">0</span> 个文档文件</p>
+                            <div class="result-path">
+                                <strong>保存路径：</strong>
+                                <code id="output-path"></code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            console.log('✅ 简化模板渲染成功');
+        } catch (error) {
+            console.error('❌ 模板渲染失败:', error);
+            moduleContent.innerHTML = '<div class="error">模板渲染失败: ' + error.message + '</div>';
+        }
+
+        console.log('✅ 模块HTML内容已设置');
+
+        // 延迟绑定事件，确保DOM元素完全渲染
+        setTimeout(() => {
+            try {
+                this.bindEvents();
+                console.log('✅ 事件绑定完成');
+            } catch (error) {
+                console.error('❌ 事件绑定失败:', error);
+            }
+        }, 100);
+    }
+
+    /**
+     * 绑定事件监听器
+     */
+    bindEvents() {
+        console.log('🔗 开始绑定事件监听器');
+
+        try {
+            // 一键生成全部文档
+            const generateAllBtn = document.getElementById('generate-all-docs');
+            if (generateAllBtn) {
+                generateAllBtn.addEventListener('click', () => {
+                    console.log('🎯 一键生成全部文档按钮被点击');
+                    this.generateAllDocuments();
+                });
+                console.log('✅ 一键生成按钮事件绑定成功');
+            } else {
+                console.warn('⚠️ 未找到一键生成按钮 #generate-all-docs');
+            }
+
+            // 单个文档生成按钮
+            const generateSingleBtns = document.querySelectorAll('.generate-single');
+            if (generateSingleBtns.length > 0) {
+                generateSingleBtns.forEach((btn, index) => {
+                    btn.addEventListener('click', (e) => {
+                        const template = e.target.getAttribute('data-template');
+                        console.log(`🎯 单个文档生成按钮被点击: ${template}`);
+                        this.generateSingleDocument(template);
+                    });
+                });
+                console.log(`✅ ${generateSingleBtns.length}个单个生成按钮事件绑定成功`);
+            } else {
+                console.warn('⚠️ 未找到单个生成按钮 .generate-single');
+            }
+
+            // 重新生成按钮
+            const generateAgainBtn = document.getElementById('generate-again');
+            if (generateAgainBtn) {
+                generateAgainBtn.addEventListener('click', () => {
+                    console.log('🎯 重新生成按钮被点击');
+                    this.hideResults();
+                    this.generateAllDocuments();
+                });
+                console.log('✅ 重新生成按钮事件绑定成功');
+            } else {
+                console.log('ℹ️ 重新生成按钮暂未显示（正常情况）');
+            }
+
+            console.log('✅ 所有事件监听器绑定完成');
+        } catch (error) {
+            console.error('❌ 事件绑定过程中发生错误:', error);
+        }
+    }
+
+
+
+    /**
+     * 生成全部文档
+     */
+    async generateAllDocuments() {
+        if (!this.currentCompany) {
+            this.showError('请先选择客户公司');
+            return;
+        }
+
+        if (this.isGenerating) {
+            return;
+        }
+
+        this.isGenerating = true;
+        this.showGenerationStatus('正在生成全部文档...');
+
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/generate`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    company_name: this.currentCompany.name
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                this.showGenerationResult(result.data);
+            } else {
+                this.showError(result.message || '文档生成失败');
+            }
+        } catch (error) {
+            console.error('生成文档错误:', error);
+            this.showError('生成文档时发生错误');
+        } finally {
+            this.isGenerating = false;
+            this.hideGenerationStatus();
+        }
+    }
+
+    /**
+     * 生成单个文档
+     */
+    async generateSingleDocument(template) {
+        // 目前使用相同的API生成全部文档
+        // 后续可以扩展为单独的API接口
+        await this.generateAllDocuments();
+    }
+
+    /**
+     * 显示生成状态
+     */
+    showGenerationStatus(message) {
+        const statusDiv = document.getElementById('generation-status');
+        const statusText = statusDiv?.querySelector('.status-text');
+
+        if (statusDiv && statusText) {
+            statusText.textContent = message;
+            statusDiv.style.display = 'block';
+        }
+
+        // 禁用生成按钮
+        this.setGenerationButtonsEnabled(false);
+    }
+
+    /**
+     * 隐藏生成状态
+     */
+    hideGenerationStatus() {
+        const statusDiv = document.getElementById('generation-status');
+        if (statusDiv) {
+            statusDiv.style.display = 'none';
+        }
+
+        // 启用生成按钮
+        this.setGenerationButtonsEnabled(true);
+    }
+
+    /**
+     * 显示生成结果
+     */
+    showGenerationResult(data) {
+        const resultDiv = document.getElementById('generation-result');
+        const fileCountSpan = document.getElementById('file-count');
+        const outputPathCode = document.getElementById('output-path');
+        const filesList = document.getElementById('generated-files-list');
+
+        if (resultDiv && fileCountSpan && outputPathCode && filesList) {
+            // 更新文件数量
+            fileCountSpan.textContent = data.generated_files.length;
+
+            // 更新输出路径
+            outputPathCode.textContent = data.output_path;
+
+            // 更新文件列表
+            filesList.innerHTML = '';
+            data.generated_files.forEach(filename => {
+                const li = document.createElement('li');
+                li.innerHTML = `<i class="fas fa-file"></i> ${filename}`;
+                filesList.appendChild(li);
+            });
+
+            // 显示结果区域
+            resultDiv.style.display = 'block';
+
+            // 滚动到结果区域
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
+    /**
+     * 隐藏生成结果
+     */
+    hideResults() {
+        const resultDiv = document.getElementById('generation-result');
+        if (resultDiv) {
+            resultDiv.style.display = 'none';
+        }
+    }
+
+    /**
+     * 设置生成按钮启用状态
+     */
+    setGenerationButtonsEnabled(enabled) {
+        const buttons = document.querySelectorAll('#generate-all-docs, .generate-single');
+        buttons.forEach(btn => {
+            btn.disabled = !enabled;
+            if (enabled) {
+                btn.classList.remove('disabled');
+            } else {
+                btn.classList.add('disabled');
+            }
+        });
+    }
+
+    /**
+     * 获取或创建模块容器
+     */
+    getOrCreateModuleContainer() {
+        let container = document.getElementById('module-content-area');
+        if (!container) {
+            console.error('模块内容区域不存在');
+            return null;
+        }
+        return container;
+    }
+
+    /**
+     * 显示加载状态
+     */
+    showLoadingState() {
+        if (this.moduleContainer) {
+            this.moduleContainer.innerHTML = `
+                <div class="loading-container" style="text-align: center; padding: 50px;">
+                    <div class="loading-spinner" style="margin: 20px auto; width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #667eea; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                    <p>正在加载合同支用模块...</p>
+                </div>
+                <style>
+                @keyframes spin {
+                    0% { transform: rotate(0deg); }
+                    100% { transform: rotate(360deg); }
+                }
+                </style>
+            `;
+        }
+    }
+
+    /**
+     * 在内容区域显示加载状态
+     */
+    showLoadingInContent() {
+        const moduleContent = document.getElementById('module-content-area');
+        if (moduleContent) {
+            moduleContent.innerHTML = `
+                <div class="loading-container" style="text-align: center; padding: 50px;">
+                    <div class="loading-spinner" style="margin: 20px auto; width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #667eea; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                    <p>正在加载客户信息...</p>
+                </div>
+                <style>
+                @keyframes spin {
+                    0% { transform: rotate(0deg); }
+                    100% { transform: rotate(360deg); }
+                }
+                </style>
+            `;
+        }
+    }
+
+    /**
+     * 显示错误信息
+     */
+    showError(message) {
+        // 使用现有的通知系统
+        if (window.showNotification) {
+            window.showNotification(message, 'error');
+        } else {
+            alert(message);
+        }
+    }
+
+    /**
+     * 显示成功信息
+     */
+    showSuccess(message) {
+        // 使用现有的通知系统
+        if (window.showNotification) {
+            window.showNotification(message, 'success');
+        } else {
+            alert(message);
+        }
+    }
+
+    /**
+     * 显示错误状态界面
+     */
+    showErrorState(errorMessage) {
+        const moduleContent = document.getElementById('module-content-area');
+        if (moduleContent) {
+            moduleContent.innerHTML = `
+                <div class="card" style="margin: 20px; padding: 20px; background: #ffebee; border-radius: 8px;">
+                    <h3>❌ 模块加载失败</h3>
+                    <p>${errorMessage}</p>
+                    <button onclick="history.back()" class="btn btn-primary">返回上一页</button>
+                </div>
+            `;
+        }
+    }
+}
+
+// 导出模块类
+window.ContractDisbursementModule = ContractDisbursementModule;
+
+// 创建全局实例，遵循协定存款模块的成功模式
+const contractDisbursementModule = new ContractDisbursementModule();
+
+// 调试信息
+console.log('✅ 合同支用模块类已加载', typeof ContractDisbursementModule);
+console.log('✅ 合同支用模块全局实例已创建', typeof contractDisbursementModule);

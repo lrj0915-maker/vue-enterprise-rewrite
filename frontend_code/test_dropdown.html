@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dropdown Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            max-width: 600px;
+        }
+        .customer-select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Customer Dropdown Test</h1>
+        <div id="status" class="status info">Testing customer dropdown functionality...</div>
+        
+        <label for="customer-select">Select Customer:</label>
+        <select id="customer-select" class="customer-select">
+            <option value="">-- Loading customers --</option>
+        </select>
+        
+        <div id="selected-info" style="margin-top: 20px;"></div>
+        
+        <h3>Console Output:</h3>
+        <div id="console-output" style="background: #f8f9fa; padding: 10px; border-radius: 4px; font-family: monospace; white-space: pre-wrap; max-height: 200px; overflow-y: auto;"></div>
+    </div>
+
+    <script>
+        // Capture console output
+        const consoleOutput = document.getElementById('console-output');
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            consoleOutput.textContent += '[LOG] ' + args.join(' ') + '\n';
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            consoleOutput.textContent += '[ERROR] ' + args.join(' ') + '\n';
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        };
+
+        // Test the customer loading functionality
+        async function loadCustomers() {
+            const customerSelect = document.getElementById('customer-select');
+            const status = document.getElementById('status');
+            
+            try {
+                console.log('Starting to load customers...');
+                status.textContent = 'Loading customers from API...';
+                status.className = 'status info';
+                
+                const response = await fetch('/api/companies/list');
+                console.log('API Response status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                console.log('API Response data:', result);
+                
+                if (result.status !== 'success') {
+                    throw new Error(result.message || 'API returned error status');
+                }
+                
+                // Clear existing options
+                customerSelect.innerHTML = '<option value="">-- Please select customer --</option>';
+                
+                // Add company options
+                result.data.forEach(company => {
+                    const option = document.createElement('option');
+                    option.value = company.id;
+                    option.textContent = company.company_name;
+                    customerSelect.appendChild(option);
+                    console.log('Added company:', company.company_name);
+                });
+                
+                status.textContent = `Successfully loaded ${result.data.length} customers`;
+                status.className = 'status success';
+                console.log(`✅ Successfully loaded ${result.data.length} customers`);
+                
+            } catch (error) {
+                console.error('❌ Failed to load customers:', error);
+                status.textContent = 'Failed to load customers: ' + error.message;
+                status.className = 'status error';
+                customerSelect.innerHTML = '<option value="">Failed to load customers</option>';
+            }
+        }
+        
+        // Handle customer selection
+        document.getElementById('customer-select').addEventListener('change', function(e) {
+            const selectedInfo = document.getElementById('selected-info');
+            if (e.target.value) {
+                const selectedText = e.target.options[e.target.selectedIndex].text;
+                selectedInfo.innerHTML = `<strong>Selected Customer:</strong><br>ID: ${e.target.value}<br>Name: ${selectedText}`;
+                console.log('Customer selected:', selectedText, 'ID:', e.target.value);
+            } else {
+                selectedInfo.innerHTML = '';
+            }
+        });
+        
+        // Start loading when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded, starting customer load test...');
+            loadCustomers();
+        });
+    </script>
+</body>
+</html>

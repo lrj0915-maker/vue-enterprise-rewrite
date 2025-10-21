@@ -1,0 +1,332 @@
+/**
+ * 利息计算引擎 - 新布局样式
+ * 重构版：上下分割布局，参数区域铺满宽度
+ */
+
+/* 模块主容器 */
+.interest-engine-module {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #f5f7fa;
+    min-height: 100vh;
+}
+
+/* 模块头部 */
+.module-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+}
+
+.module-header h2 {
+    margin: 0 0 8px 0;
+    font-size: 1.8em;
+    font-weight: 600;
+}
+
+.module-header p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 1em;
+}
+
+/* 新布局：上下分割 */
+.dashboard-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* 上半部分：参数设置区域（铺满宽度） */
+.dashboard-params-section {
+    width: 100%;
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e8ecf4;
+}
+
+.dashboard-params-section h3 {
+    margin: 0 0 20px 0;
+    color: #2d3748;
+    font-size: 1.3em;
+    font-weight: 600;
+    border-bottom: 2px solid #e8ecf4;
+    padding-bottom: 12px;
+}
+
+/* 参数网格布局 */
+.params-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.param-group {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+}
+
+.param-group h4 {
+    margin: 0 0 16px 0;
+    color: #4a5568;
+    font-size: 1.1em;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 表单控件样式 */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    color: #4a5568;
+    font-weight: 500;
+    font-size: 0.9em;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.9em;
+    transition: all 0.2s ease;
+    background: white;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* 单选按钮组 */
+.radio-group {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.radio-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.radio-item input[type="radio"] {
+    margin: 0;
+}
+
+.radio-item label {
+    margin: 0;
+    cursor: pointer;
+    font-size: 0.9em;
+}
+
+/* 计算按钮区域 */
+.calculation-actions {
+    text-align: center;
+    padding: 20px 0;
+    border-top: 1px solid #e8ecf4;
+    margin-top: 20px;
+}
+
+.btn-calculate {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-size: 1.1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.btn-calculate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-calculate:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* 下半部分：详细结果展示区域 */
+.dashboard-results-section {
+    width: 100%;
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e8ecf4;
+    min-height: 400px;
+    display: none; /* 初始隐藏 */
+}
+
+.dashboard-results-section.show {
+    display: block;
+}
+
+.dashboard-results-section h3 {
+    margin: 0 0 20px 0;
+    color: #2d3748;
+    font-size: 1.3em;
+    font-weight: 600;
+    border-bottom: 2px solid #e8ecf4;
+    padding-bottom: 12px;
+}
+
+/* 结果汇总卡片 */
+.result-summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.summary-card {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+}
+
+.summary-title {
+    font-size: 0.9em;
+    color: #0369a1;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.summary-value {
+    font-size: 1.4em;
+    font-weight: 700;
+    color: #0c4a6e;
+}
+
+/* 详细结果表格 */
+.results-tables {
+    margin-top: 20px;
+}
+
+.participant-results {
+    margin-bottom: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.participant-results h4 {
+    background: #f8fafc;
+    margin: 0;
+    padding: 12px 16px;
+    color: #4a5568;
+    font-size: 1.1em;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+}
+
+.table th,
+.table td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 0.85em;
+}
+
+.table th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #4a5568;
+}
+
+.table tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+    .params-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .result-summary-cards {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .interest-engine-module {
+        padding: 10px;
+    }
+    
+    .dashboard-params-section,
+    .dashboard-results-section {
+        padding: 16px;
+    }
+    
+    .radio-group {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .btn-calculate {
+        width: 100%;
+        padding: 12px;
+    }
+}
+
+/* 工具提示和状态 */
+.readonly-hint {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-top: 8px;
+    font-size: 0.85em;
+    color: #0369a1;
+}
+
+.loading-state {
+    text-align: center;
+    padding: 40px;
+    color: #6b7280;
+}
+
+.error-state {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    padding: 12px;
+    color: #dc2626;
+    font-size: 0.9em;
+}

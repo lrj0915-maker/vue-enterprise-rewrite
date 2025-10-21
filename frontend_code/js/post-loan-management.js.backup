@@ -1,0 +1,1028 @@
+// =====================================================
+// 贷后管理模块 (post-loan-management.js)
+// 遵循架构师简报版本: V16.0
+// 创建日期: 2025-09-01
+// 描述: 贷后档案管理、持续条件监控、四象限任务集成
+// =====================================================
+
+class PostLoanManagementModule {
+    constructor() {
+        this.moduleContainer = null;
+        this.currentCompany = null;
+        this.currentPostLoanData = null;
+        
+        console.log('✅ 贷后管理模块类已加载');
+        this.bindEvents();
+    }
+
+    /**
+     * 绑定模块事件监听器
+     */
+    bindEvents() {
+        console.log('🔗 绑定贷后管理模块事件监听器');
+        
+        // 只监听模块内部的业务事件，避免与统一驾驶舱管理器冲突
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('[data-action="load-post-loan-data"]')) {
+                e.preventDefault();
+                this.loadPostLoanData();
+                return;
+            }
+
+            if (e.target.closest('[data-action="download-template"]')) {
+                e.preventDefault();
+                this.downloadTemplate();
+                return;
+            }
+
+            if (e.target.closest('[data-action="upload-csv"]')) {
+                e.preventDefault();
+                this.handleCsvUpload();
+                return;
+            }
+
+            if (e.target.closest('[data-action="create-reminder-task"]')) {
+                e.preventDefault();
+                const deadlineType = e.target.closest('[data-action="create-reminder-task"]').dataset.deadlineType;
+                this.createReminderTask(deadlineType);
+                return;
+            }
+        });
+
+        // CSV文件选择事件
+        document.addEventListener('change', (e) => {
+            if (e.target.id === 'csv-file-input') {
+                this.processCsvFile(e.target.files[0]);
+            }
+        });
+
+        // 字段自动保存事件
+        document.addEventListener('blur', (e) => {
+            if (e.target.matches('.post-loan-field[data-auto-save="true"]')) {
+                this.autoSaveField(e.target);
+            }
+        }, true);
+    }
+
+    /**
+     * 模块点击处理 - 由统一驾驶舱管理器调用
+     */
+    handleModuleClick() {
+        console.log('🎯 [DEBUG] 贷后管理业务模块被点击 - 开始处理');
+        console.log('🔍 [DEBUG] 检查客户选择状态...');
+        
+        const customerSelect = document.getElementById('customer-select');
+        console.log('🔍 [DEBUG] customer-select元素:', customerSelect);
+        console.log('🔍 [DEBUG] customer-select值:', customerSelect ? customerSelect.value : 'N/A');
+
+        if (!customerSelect || !customerSelect.value) {
+            console.error('❌ [DEBUG] 客户未选择，终止处理');
+            this.showErrorState('请先选择一个客户');
+            return;
+        }
+
+        this.currentCompanyId = customerSelect.value;
+        console.log('✅ [DEBUG] 客户ID已设置:', this.currentCompanyId);
+        console.log('🚀 [DEBUG] 开始加载贷后管理模块...');
+        this.loadPostLoanModule(this.currentCompanyId);
+    }
+
+    /**
+     * 加载贷后管理模块
+     */
+    async loadPostLoanModule(companyId) {
+        try {
+            console.log(`🔍 [DEBUG] 开始加载贷后管理业务模块，客户ID: ${companyId}`);
+
+            // 获取模块容器
+            console.log('🔍 [DEBUG] 获取模块容器...');
+            this.moduleContainer = this.getModuleContainer();
+            console.log('🔍 [DEBUG] 模块容器:', this.moduleContainer);
+
+            if (!this.moduleContainer) {
+                throw new Error('无法找到模块容器');
+            }
+
+            // 获取公司详情
+            console.log('🔍 [DEBUG] 调用API获取客户详情...');
+            const response = await fetch(`/api/companies/${companyId}`);
+            const result = await response.json();
+            
+            if (result.status !== 'success') {
+                throw new Error(result.message || 'API调用失败');
+            }
+
+            this.currentCompanyData = result.data;
+            this.currentCompanyId = companyId;
+            console.log('🔍 [DEBUG] API返回的公司数据:', this.currentCompanyData);
+
+            console.log('🎨 [DEBUG] renderModuleInterface 方法开始执行');
+            console.log('🔍 [DEBUG] 当前公司数据:', this.currentCompanyData);
+            
+            this.render();
+            console.log('✅ 贷后管理模块界面渲染完成');
+        } catch (error) {
+            console.error('❌ 加载贷后管理模块失败:', error);
+            this.showErrorState('模块加载失败: ' + error.message);
+        }
+    }
+
+    /**
+     * 获取模块容器
+     */
+    getModuleContainer() {
+        const container = document.getElementById('module-content-area');
+        if (!container) {
+            console.error('❌ 未找到统一驾驶舱的模块容器 #module-content-area');
+            return null;
+        }
+        console.log('✅ 找到统一驾驶舱模块容器');
+        return container;
+    }
+
+    /**
+     * 渲染主界面 - 采用银企直联模块的现代化设计风格
+     */
+    render() {
+        console.log('🎨 [DEBUG] 渲染贷后管理模块界面');
+        
+        const moduleHtml = `
+            <!-- 固定资料清单 - 贷后管理模块 -->
+            <div class="fixed-task-checklist">
+                <div class="checklist-title">📋 贷后管理资料清单</div>
+                <div class="checklist-content">
+                    <div class="task-item" data-task="credit-profile">
+                        <input type="checkbox" class="task-checkbox" id="check-credit-profile">
+                        <span class="task-text">1. 信贷档案完善</span>
+                    </div>
+                    <div class="task-item" data-task="conditions-review">
+                        <input type="checkbox" class="task-checkbox" id="check-conditions-review">
+                        <span class="task-text">2. 持续条件检查</span>
+                    </div>
+                    <div class="task-item" data-task="reminder-tasks">
+                        <input type="checkbox" class="task-checkbox" id="check-reminder-tasks">
+                        <span class="task-text">3. 提醒任务创建</span>
+                    </div>
+                    <div class="task-item" data-task="data-update">
+                        <input type="checkbox" class="task-checkbox" id="check-data-update">
+                        <span class="task-text">4. 数据更新维护</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="post-loan-management-module">
+                <!-- 模块头部 -->
+                <div class="module-header">
+                    <div class="header-left">
+                        <h2 class="module-title">🏦 贷后管理服务</h2>
+                        <p class="module-subtitle">为 ${this.currentCompanyData?.company_name || '客户'} 提供专业贷后管理服务</p>
+                    </div>
+                    <div class="header-right">
+                        <button class="btn btn-secondary" data-action="go-back-to-module-selection">← 返回模块选择</button>
+                    </div>
+                </div>
+
+                <!-- 数据加载控制区域 -->
+                <div class="card" id="data-loading-section">
+                    <h3>📊 数据中心</h3>
+                    <p style="color: #6c757d; font-size: 14px; margin: 5px 0 15px 0;">
+                        集中管理贷后数据，支持CSV导入导出，数据实时同步
+                    </p>
+
+                    <div style="text-align: center; margin: 15px 0;">
+                        <button class="btn btn-primary" data-action="load-post-loan-data" style="margin-right: 10px;">
+                            🔍 加载贷后数据
+                        </button>
+                        <button class="btn btn-success" data-action="download-template" style="margin-right: 10px;">
+                            📥 下载CSV模板
+                        </button>
+                        <button class="btn btn-info" data-action="upload-csv">
+                            📤 导入CSV数据
+                        </button>
+                        <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+                    </div>
+                </div>
+
+                <!-- 信贷档案区域 -->
+                <div class="card" id="credit-profile-section">
+                    <h3>📋 信贷档案</h3>
+                    <p style="color: #6c757d; font-size: 14px; margin: 5px 0 15px 0;">
+                        客户信贷基础信息，支持在线编辑和自动保存
+                    </p>
+                    
+                    <div id="credit-profile-container">
+                        <div class="loading-placeholder" style="text-align: center; color: #6c757d; padding: 40px; background: #f8f9fa; border-radius: 8px;">
+                            <div style="font-size: 48px; margin-bottom: 15px;">📄</div>
+                            <div style="font-size: 16px; font-weight: 500; margin-bottom: 8px;">信贷档案待加载</div>
+                            <div style="font-size: 14px;">点击"加载贷后数据"开始查看客户信贷档案信息</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 持续条件监控区域 -->
+                <div class="card" id="continuous-conditions-section">
+                    <h3>⚖️ 持续条件监控</h3>
+                    <p style="color: #6c757d; font-size: 14px; margin: 5px 0 15px 0;">
+                        监控客户持续条件履行情况，确保合规要求
+                    </p>
+                    
+                    <div id="continuous-conditions-container">
+                        <div class="loading-placeholder" style="text-align: center; color: #6c757d; padding: 40px; background: #f8f9fa; border-radius: 8px;">
+                            <div style="font-size: 48px; margin-bottom: 15px;">⚖️</div>
+                            <div style="font-size: 16px; font-weight: 500; margin-bottom: 8px;">持续条件待加载</div>
+                            <div style="font-size: 14px;">加载贷后数据后将显示持续条件监控详情</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 数据管理与提醒区域 -->
+                <div class="card" id="data-management-section">
+                    <h3>📊 智能提醒中心</h3>
+                    <p style="color: #6c757d; font-size: 14px; margin: 5px 0 15px 0;">
+                        基于关键日期自动生成提醒任务，集成四象限管理系统
+                    </p>
+                    
+                    <div id="data-management-container">
+                        <div class="loading-placeholder" style="text-align: center; color: #6c757d; padding: 40px; background: #f8f9fa; border-radius: 8px;">
+                            <div style="font-size: 48px; margin-bottom: 15px;">🔔</div>
+                            <div style="font-size: 16px; font-weight: 500; margin-bottom: 8px;">提醒系统待激活</div>
+                            <div style="font-size: 14px;">加载贷后数据后将自动分析并生成智能提醒</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 状态反馈区域 -->
+                <div class="status-feedback" id="status-feedback">
+                    <div class="feedback-content">
+                        <span class="feedback-icon">ℹ️</span>
+                        <span class="feedback-text">请先加载贷后数据，系统将自动分析并生成管理建议</span>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        this.moduleContainer.innerHTML = moduleHtml;
+        
+        // 绑定资料清单勾选事件
+        this.bindChecklistEvents();
+        
+        console.log('✅ 贷后管理模块界面渲染完成');
+    }
+
+    /**
+     * 绑定资料清单勾选事件
+     */
+    bindChecklistEvents() {
+        // 为所有勾选框绑定事件
+        const checkboxes = this.moduleContainer.querySelectorAll('.fixed-task-checklist .task-checkbox');
+
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', (e) => {
+                const taskItem = e.target.closest('.task-item');
+                const taskId = taskItem.getAttribute('data-task');
+
+                if (e.target.checked) {
+                    taskItem.classList.add('completed');
+                    console.log(`✅ 贷后管理资料项目已勾选: ${taskId}`);
+
+                    // 保存勾选状态到本地存储
+                    this.saveChecklistState(taskId, true);
+                } else {
+                    taskItem.classList.remove('completed');
+                    console.log(`⬜ 贷后管理资料项目已取消: ${taskId}`);
+
+                    // 保存勾选状态到本地存储
+                    this.saveChecklistState(taskId, false);
+                }
+
+                // 检查是否所有项目都已勾选
+                this.checkAllItemsCompleted();
+            });
+        });
+
+        // 加载之前保存的勾选状态
+        this.loadChecklistState();
+    }
+
+    /**
+     * 保存勾选状态到本地存储
+     */
+    saveChecklistState(taskId, isChecked) {
+        const storageKey = `post_loan_management_checklist_${this.currentCompanyId}`;
+        let checklistState = JSON.parse(localStorage.getItem(storageKey) || '{}');
+        checklistState[taskId] = isChecked;
+        localStorage.setItem(storageKey, JSON.stringify(checklistState));
+    }
+
+    /**
+     * 从本地存储加载勾选状态
+     */
+    loadChecklistState() {
+        const storageKey = `post_loan_management_checklist_${this.currentCompanyId}`;
+        const checklistState = JSON.parse(localStorage.getItem(storageKey) || '{}');
+
+        // 首先确保所有复选框都是未勾选状态
+        const allCheckboxes = this.moduleContainer.querySelectorAll('.fixed-task-checklist .task-checkbox');
+        const allTaskItems = this.moduleContainer.querySelectorAll('.fixed-task-checklist .task-item');
+
+        allCheckboxes.forEach(checkbox => {
+            checkbox.checked = false;
+        });
+
+        allTaskItems.forEach(taskItem => {
+            taskItem.classList.remove('completed');
+        });
+
+        // 然后根据保存的状态设置勾选状态
+        Object.keys(checklistState).forEach(taskId => {
+            const checkbox = this.moduleContainer.querySelector(`[data-task="${taskId}"] .task-checkbox`);
+            const taskItem = this.moduleContainer.querySelector(`[data-task="${taskId}"]`);
+
+            if (checkbox && taskItem && checklistState[taskId] === true) {
+                checkbox.checked = true;
+                taskItem.classList.add('completed');
+            }
+        });
+
+        console.log(`✅ 贷后管理模块清单状态已加载，存储键: ${storageKey}`);
+    }
+
+    /**
+     * 标记清单项目完成状态
+     */
+    markChecklistItem(taskId, isCompleted) {
+        const checkbox = this.moduleContainer.querySelector(`[data-task="${taskId}"] .task-checkbox`);
+        const taskItem = this.moduleContainer.querySelector(`[data-task="${taskId}"]`);
+
+        if (checkbox && taskItem) {
+            checkbox.checked = isCompleted;
+            if (isCompleted) {
+                taskItem.classList.add('completed');
+            } else {
+                taskItem.classList.remove('completed');
+            }
+            this.saveChecklistState(taskId, isCompleted);
+        }
+    }
+
+    /**
+     * 检查是否所有项目都已勾选
+     */
+    checkAllItemsCompleted() {
+        const checkboxes = this.moduleContainer.querySelectorAll('.fixed-task-checklist .task-checkbox');
+        const checkedBoxes = this.moduleContainer.querySelectorAll('.fixed-task-checklist .task-checkbox:checked');
+
+        if (checkboxes.length > 0 && checkedBoxes.length === checkboxes.length) {
+            console.log('🎉 所有贷后管理资料项目已完成！');
+            // 可以在这里添加完成提示或其他逻辑
+        }
+    }
+
+    /**
+     * 加载贷后数据
+     */
+    async loadPostLoanData() {
+        console.log('🔍 开始加载贷后数据...');
+        
+        try {
+            // 显示加载状态
+            const profileContainer = document.getElementById('credit-profile-container');
+            if (profileContainer) {
+                profileContainer.innerHTML = '<div class="loading-message">🔄 正在加载贷后数据...</div>';
+            }
+
+            const response = await fetch(`/api/post-loan/profile/${this.currentCompanyId}`);
+            
+            if (!response.ok) {
+                throw new Error(`API请求失败: ${response.status}`);
+            }
+
+            const result = await response.json();
+            console.log('🔍 API响应结果:', result);
+
+            if (result.status === 'success' && result.data) {
+                this.currentPostLoanData = result.data;
+                this.renderCreditProfile(result.data);
+                this.renderContinuousConditions(result.data);
+                this.renderDataManagement(result.data);
+                
+                // 标记数据更新为完成
+                this.markChecklistItem('data-update', true);
+                
+                // 更新状态反馈
+                this.updateStatusFeedback('贷后数据加载完成，系统已自动分析并生成管理建议', 'success');
+                
+                console.log('✅ 贷后数据加载和渲染完成');
+            } else {
+                throw new Error(result.message || '获取贷后数据失败');
+            }
+
+        } catch (error) {
+            console.error('❌ 加载贷后数据失败:', error);
+            
+            // 更新状态反馈
+            this.updateStatusFeedback(`加载贷后数据失败: ${error.message}`, 'error');
+            
+            const profileContainer = document.getElementById('credit-profile-container');
+            if (profileContainer) {
+                profileContainer.innerHTML = `
+                    <div class="error-message" style="text-align: center; color: #dc3545; padding: 40px; background: #f8d7da; border-radius: 8px; border: 1px solid #f5c6cb;">
+                        <div style="font-size: 48px; margin-bottom: 15px;">❌</div>
+                        <div style="font-size: 16px; font-weight: 500; margin-bottom: 8px;">数据加载失败</div>
+                        <div style="font-size: 14px; margin-bottom: 15px;">${error.message}</div>
+                        <small style="color: #6c757d;">请确保该客户已导入贷后数据，或联系系统管理员</small>
+                    </div>
+                `;
+            }
+        }
+    }
+
+    /**
+     * 渲染信贷档案 - 采用银企直联模块的现代化设计
+     */
+    renderCreditProfile(data) {
+        const profileContainer = document.getElementById('credit-profile-container');
+        if (!profileContainer) return;
+
+        // 按贷后管理业务逻辑重新组织数据
+        const postLoanData = {
+            basic_info: {
+                unified_social_credit_code: data.unified_social_credit_code,
+                guarantee_method: data.guarantee_method,
+                internal_rating: data.internal_rating,
+                company_name: data.company_name
+            },
+            credit_info: {
+                total_credit_limit: data.total_credit_limit,
+                outstanding_balance: data.outstanding_balance,
+                interest_rate: data.interest_rate,
+                loan_purpose: data.loan_purpose
+            },
+            date_info: {
+                facility_maturity_date: data.facility_maturity_date,
+                rating_maturity_date: data.rating_maturity_date,
+                loan_maturity_date: data.loan_maturity_date,
+                last_review_date: data.last_review_date
+            }
+        };
+
+        profileContainer.innerHTML = `
+            <div style="display: grid; gap: 20px;">
+                ${this.renderDataGroup('基础信息', postLoanData.basic_info, 'basic')}
+                ${this.renderDataGroup('信贷信息', postLoanData.credit_info, 'credit')}
+                ${this.renderDataGroup('重要日期', postLoanData.date_info, 'dates')}
+            </div>
+        `;
+
+        // 绑定自动保存事件
+        this.bindAutoSaveEvents();
+        
+        // 标记信贷档案任务为完成
+        this.markChecklistItem('credit-profile', true);
+    }
+
+    /**
+     * 渲染数据组 - 与银企直联模块保持一致的风格
+     */
+    renderDataGroup(groupTitle, groupData, groupKey) {
+        const fields = Object.entries(groupData).filter(([key, value]) => value !== null);
+
+        if (fields.length === 0) {
+            return '';
+        }
+
+        const fieldsHtml = fields.map(([fieldName, fieldValue]) => {
+            const displayName = this.getFieldDisplayName(fieldName);
+            const fieldType = this.getFieldType(fieldName);
+            const isReadonly = this.isReadonlyField(fieldName);
+
+            // 根据字段类型选择不同的输入元素
+            let inputElement;
+            if (fieldType === 'textarea') {
+                inputElement = `
+                    <textarea
+                        id="field-${fieldName}"
+                        data-field-name="${fieldName}"
+                        ${isReadonly ? 'readonly' : ''}
+                        style="padding: 6px 10px; border: 1px solid ${isReadonly ? '#e9ecef' : '#ced4da'}; border-radius: 4px; background-color: ${isReadonly ? '#f8f9fa' : 'white'}; min-height: 60px; resize: vertical; font-family: inherit;"
+                        ${isReadonly ? '' : 'data-auto-save="true"'}
+                    >${fieldValue || ''}</textarea>
+                `;
+            } else {
+                inputElement = `
+                    <input
+                        type="${fieldType}"
+                        id="field-${fieldName}"
+                        data-field-name="${fieldName}"
+                        value="${fieldValue || ''}"
+                        ${isReadonly ? 'readonly' : ''}
+                        style="padding: 6px 10px; border: 1px solid ${isReadonly ? '#e9ecef' : '#ced4da'}; border-radius: 4px; background-color: ${isReadonly ? '#f8f9fa' : 'white'};"
+                        ${isReadonly ? '' : 'data-auto-save="true"'}
+                    />
+                `;
+            }
+
+            return `
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px; align-items: ${fieldType === 'textarea' ? 'start' : 'center'}; padding: 8px; border-bottom: 1px solid #eee;">
+                    <label style="font-weight: 600; color: #495057; ${fieldType === 'textarea' ? 'padding-top: 8px;' : ''}">${displayName}:</label>
+                    ${inputElement}
+                </div>
+            `;
+        }).join('');
+
+        return `
+            <div style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
+                <div style="background: #f8f9fa; padding: 12px; border-bottom: 1px solid #dee2e6;">
+                    <h4 style="margin: 0; color: #495057; font-size: 16px;">📋 ${groupTitle}</h4>
+                </div>
+                <div style="padding: 15px;">
+                    ${fieldsHtml}
+                </div>
+            </div>
+        `;
+    }
+
+    /**
+     * 获取字段显示名称 - 贷后管理模块专用字段
+     */
+    getFieldDisplayName(fieldName) {
+        const displayNames = {
+            // 基础信息
+            'unified_social_credit_code': '统一社会信用代码',
+            'company_name': '客户名称',
+            'guarantee_method': '担保方式',
+            'internal_rating': '内部评级',
+
+            // 信贷信息
+            'total_credit_limit': '总授信额度(万元)',
+            'outstanding_balance': '未偿余额(万元)',
+            'interest_rate': '执行利率(%)',
+            'loan_purpose': '贷款用途',
+
+            // 重要日期
+            'facility_maturity_date': '授信到期日',
+            'rating_maturity_date': '评级到期日',
+            'loan_maturity_date': '贷款到期日',
+            'last_review_date': '上次检查日期'
+        };
+
+        return displayNames[fieldName] || fieldName;
+    }
+
+    /**
+     * 获取字段类型 - 贷后管理模块专用
+     */
+    getFieldType(fieldName) {
+        const numberFields = ['total_credit_limit', 'outstanding_balance', 'interest_rate'];
+        const dateFields = ['facility_maturity_date', 'rating_maturity_date', 'loan_maturity_date', 'last_review_date'];
+        const textareaFields = ['loan_purpose'];
+
+        if (numberFields.includes(fieldName)) {
+            return 'number';
+        } else if (dateFields.includes(fieldName)) {
+            return 'date';
+        } else if (textareaFields.includes(fieldName)) {
+            return 'textarea';
+        } else {
+            return 'text';
+        }
+    }
+
+    /**
+     * 判断字段是否只读 - 贷后管理模块专用
+     */
+    isReadonlyField(fieldName) {
+        // 核心标识字段保持只读
+        const readonlyFields = ['unified_social_credit_code', 'company_name'];
+        return readonlyFields.includes(fieldName);
+    }
+
+    /**
+     * 渲染持续条件 - 采用现代化卡片设计
+     */
+    renderContinuousConditions(data) {
+        const conditionsContainer = document.getElementById('continuous-conditions-container');
+        if (!conditionsContainer) return;
+
+        const conditions = [];
+        for (let i = 1; i <= 9; i++) {
+            const conditionKey = `condition_${i}`;
+            const conditionValue = data[conditionKey];
+            
+            if (conditionValue && conditionValue.trim()) {
+                conditions.push({
+                    index: i,
+                    content: conditionValue
+                });
+            }
+        }
+
+        if (conditions.length === 0) {
+            conditionsContainer.innerHTML = `
+                <div class="no-conditions" style="text-align: center; color: #6c757d; padding: 40px; background: #f8f9fa; border-radius: 8px;">
+                    <div style="font-size: 48px; margin-bottom: 15px;">📋</div>
+                    <div style="font-size: 16px; font-weight: 500; margin-bottom: 8px;">暂无持续条件</div>
+                    <div style="font-size: 14px;">该客户当前没有需要监控的持续条件</div>
+                </div>
+            `;
+            return;
+        }
+
+        const conditionsHtml = conditions.map(condition => `
+            <div class="condition-card" style="background: white; border: 1px solid #dee2e6; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-left: 4px solid #007bff;">
+                <div class="condition-header" style="display: flex; align-items: center; margin-bottom: 15px;">
+                    <span style="background: #007bff; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-right: 10px;">
+                        ${condition.index}
+                    </span>
+                    <h5 style="margin: 0; color: #495057; font-size: 16px;">持续条件 ${condition.index}</h5>
+                </div>
+                <div class="condition-content" style="color: #6c757d; line-height: 1.6; padding-left: 34px;">
+                    ${condition.content}
+                </div>
+            </div>
+        `).join('');
+
+        conditionsContainer.innerHTML = `
+            <div class="conditions-grid" style="display: grid; gap: 15px;">
+                ${conditionsHtml}
+            </div>
+        `;
+        
+        // 标记持续条件检查为完成
+        this.markChecklistItem('conditions-review', true);
+    }
+
+    /**
+     * 渲染数据管理区域 - 现代化智能提醒中心
+     */
+    renderDataManagement(data) {
+        const managementContainer = document.getElementById('data-management-container');
+        if (!managementContainer) return;
+
+        const today = new Date();
+        const reminderCards = [];
+
+        // 检查各种到期提醒
+        const dateFields = [
+            { key: 'facility_maturity_date', name: '授信到期', type: 'facility', icon: '🏦' },
+            { key: 'rating_maturity_date', name: '评级到期', type: 'rating', icon: '⭐' },
+            { key: 'loan_maturity_date', name: '贷款到期', type: 'loan', icon: '💰' }
+        ];
+
+        dateFields.forEach(field => {
+            if (data[field.key]) {
+                const dueDate = new Date(data[field.key]);
+                const daysUntil = Math.ceil((dueDate.getTime() - today.getTime()) / (1000 * 3600 * 24));
+                
+                let urgencyClass = 'low';
+                let urgencyText = '正常监控';
+                let urgencyColor = '#28a745';
+                let bgColor = '#d4edda';
+                let alertIcon = '✅';
+                
+                if (daysUntil < 0) {
+                    urgencyClass = 'overdue';
+                    urgencyText = `已逾期 ${Math.abs(daysUntil)} 天`;
+                    urgencyColor = '#6f42c1';
+                    bgColor = '#f8f9ff';
+                    alertIcon = '🚨';
+                } else if (daysUntil <= 30) {
+                    urgencyClass = 'high';
+                    urgencyText = `${daysUntil} 天后到期`;
+                    urgencyColor = '#dc3545';
+                    bgColor = '#f8d7da';
+                    alertIcon = '⚠️';
+                } else if (daysUntil <= 90) {
+                    urgencyClass = 'medium';
+                    urgencyText = `${daysUntil} 天后到期`;
+                    urgencyColor = '#ffc107';
+                    bgColor = '#fff3cd';
+                    alertIcon = '🔔';
+                }
+
+                reminderCards.push(`
+                    <div class="reminder-card modern-card" 
+                         style="background: white; border: 1px solid #dee2e6; border-radius: 12px; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.08); transition: all 0.3s ease; border-left: 4px solid ${urgencyColor};">
+                        <div class="card-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+                            <div style="display: flex; align-items: center;">
+                                <span style="font-size: 24px; margin-right: 10px;">${field.icon}</span>
+                                <h5 style="margin: 0; color: #495057; font-size: 16px; font-weight: 600;">${field.name}</h5>
+                            </div>
+                            <span class="urgency-badge" style="padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: 500; background: ${bgColor}; color: ${urgencyColor};">
+                                ${alertIcon} ${urgencyText}
+                            </span>
+                        </div>
+                        <div class="card-content" style="margin-bottom: 15px;">
+                            <div style="color: #6c757d; margin-bottom: 8px; font-size: 14px;">
+                                📅 到期日期：<strong style="color: #495057;">${data[field.key]}</strong>
+                            </div>
+                            <div style="color: #6c757d; font-size: 13px;">
+                                距离今天还有 <strong style="color: ${urgencyColor};">${daysUntil > 0 ? daysUntil : 0}</strong> 天
+                            </div>
+                        </div>
+                        <div class="card-actions" style="text-align: right;">
+                            <button class="btn btn-sm btn-primary" 
+                                    data-action="create-reminder-task" 
+                                    data-deadline-type="${field.type}"
+                                    style="padding: 8px 16px; font-size: 13px; font-weight: 500;">
+                                📝 创建提醒任务
+                            </button>
+                        </div>
+                    </div>
+                `);
+            }
+        });
+
+        if (reminderCards.length === 0) {
+            managementContainer.innerHTML = `
+                <div class="no-reminders" style="text-align: center; color: #6c757d; padding: 40px; background: #f8f9fa; border-radius: 8px;">
+                    <div style="font-size: 48px; margin-bottom: 15px;">📊</div>
+                    <div style="font-size: 16px; font-weight: 500; margin-bottom: 8px;">暂无提醒事项</div>
+                    <div style="font-size: 14px;">该客户当前没有需要提醒的重要日期</div>
+                </div>
+            `;
+            return;
+        }
+
+        managementContainer.innerHTML = `
+            <div class="reminder-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                ${reminderCards.join('')}
+            </div>
+            <style>
+                .modern-card:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+                }
+            </style>
+        `;
+        
+        // 标记提醒任务创建为完成
+        this.markChecklistItem('reminder-tasks', true);
+    }
+
+    /**
+     * 更新状态反馈
+     */
+    updateStatusFeedback(message, type = 'info') {
+        const feedbackElement = document.getElementById('status-feedback');
+        if (!feedbackElement) return;
+
+        const iconMap = {
+            'info': 'ℹ️',
+            'success': '✅',
+            'error': '❌',
+            'warning': '⚠️'
+        };
+
+        const icon = iconMap[type] || 'ℹ️';
+
+        feedbackElement.innerHTML = `
+            <div class="feedback-content">
+                <span class="feedback-icon">${icon}</span>
+                <span class="feedback-text">${message}</span>
+            </div>
+        `;
+    }
+
+    /**
+     * 下载CSV模板
+     */
+    async downloadTemplate() {
+        console.log('📥 下载CSV模板...');
+        
+        try {
+            const response = await fetch('/api/post-loan/download-template');
+            
+            if (!response.ok) {
+                throw new Error(`下载失败: ${response.status}`);
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'post_loan_import_template.csv';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            
+            console.log('✅ CSV模板下载完成');
+            
+        } catch (error) {
+            console.error('❌ 下载CSV模板失败:', error);
+            alert('下载模板失败: ' + error.message);
+        }
+    }
+
+    /**
+     * 处理CSV上传
+     */
+    handleCsvUpload() {
+        const fileInput = document.getElementById('csv-file-input');
+        if (fileInput) {
+            fileInput.click();
+        }
+    }
+
+    /**
+     * 处理CSV文件
+     */
+    async processCsvFile(file) {
+        if (!file) return;
+        
+        console.log('📤 处理CSV文件:', file.name);
+        
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            const response = await fetch('/api/post-loan/import-csv', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const result = await response.json();
+            
+            if (result.status === 'success') {
+                alert(`✅ CSV导入成功！\n${result.message}`);
+                // 重新加载数据
+                this.loadPostLoanData();
+            } else {
+                throw new Error(result.message || 'CSV导入失败');
+            }
+            
+        } catch (error) {
+            console.error('❌ CSV导入失败:', error);
+            alert('CSV导入失败: ' + error.message);
+        }
+        
+        // 清空文件选择
+        const fileInput = document.getElementById('csv-file-input');
+        if (fileInput) {
+            fileInput.value = '';
+        }
+    }
+
+    /**
+     * 绑定自动保存事件
+     */
+    bindAutoSaveEvents() {
+        const autoSaveInputs = document.querySelectorAll('input[data-auto-save="true"], textarea[data-auto-save="true"]');
+
+        autoSaveInputs.forEach(input => {
+            // 防抖处理
+            let saveTimeout;
+
+            input.addEventListener('input', () => {
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(() => {
+                    this.autoSaveField(input);
+                }, 1000); // 1秒后自动保存
+            });
+
+            input.addEventListener('blur', () => {
+                clearTimeout(saveTimeout);
+                this.autoSaveField(input);
+            });
+        });
+    }
+
+    /**
+     * 字段自动保存
+     */
+    async autoSaveField(inputElement) {
+        try {
+            const fieldName = inputElement.dataset.fieldName;
+            const fieldValue = inputElement.value;
+
+            console.log(`💾 [自动保存] 保存字段: ${fieldName} = ${fieldValue}`);
+
+            const response = await fetch('/api/post-loan/update-field', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    company_id: this.currentCompanyId,
+                    field_name: fieldName,
+                    field_value: fieldValue
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                console.log(`✅ [自动保存] 字段 ${fieldName} 保存成功`);
+                // 视觉反馈
+                inputElement.style.borderColor = '#28a745';
+                setTimeout(() => {
+                    inputElement.style.borderColor = '';
+                }, 1000);
+            } else {
+                console.error(`❌ [自动保存] 字段 ${fieldName} 保存失败:`, result.message);
+                inputElement.style.borderColor = '#dc3545';
+                setTimeout(() => {
+                    inputElement.style.borderColor = '';
+                }, 2000);
+            }
+
+        } catch (error) {
+            console.error('❌ [自动保存] 保存错误:', error);
+            inputElement.style.borderColor = '#dc3545';
+            setTimeout(() => {
+                inputElement.style.borderColor = '';
+            }, 2000);
+        }
+    }
+
+    /**
+     * 创建提醒任务 - 集成四象限系统
+     */
+    async createReminderTask(deadlineType) {
+        if (!this.currentPostLoanData) {
+            alert('请先加载贷后数据');
+            return;
+        }
+
+        console.log(`📝 创建${deadlineType}提醒任务`);
+
+        const deadlineInfo = {
+            facility: { name: '授信到期', field: 'facility_maturity_date' },
+            rating: { name: '评级到期', field: 'rating_maturity_date' },
+            loan: { name: '贷款到期', field: 'loan_maturity_date' }
+        };
+
+        const info = deadlineInfo[deadlineType];
+        const dueDate = this.currentPostLoanData[info.field];
+
+        if (!dueDate) {
+            alert('未找到对应的到期日期信息');
+            return;
+        }
+
+        const today = new Date();
+        const dueDateObj = new Date(dueDate);
+        const daysUntil = Math.ceil((dueDateObj.getTime() - today.getTime()) / (1000 * 3600 * 24));
+
+        // 确定任务象限
+        let quadrant = 2; // 默认重要不紧急
+        if (daysUntil <= 30) {
+            quadrant = 1; // 重要且紧急
+        } else if (daysUntil <= 90) {
+            quadrant = 2; // 重要不紧急
+        }
+
+        const taskData = {
+            title: `${info.name}提醒 - ${this.currentCompanyData.company_name}`,
+            details: `${info.name}日期: ${dueDate}\n距离到期: ${daysUntil > 0 ? daysUntil + '天' : '已逾期' + Math.abs(daysUntil) + '天'}\n客户: ${this.currentCompanyData.company_name}`,
+            quadrant: quadrant,
+            due_date: dueDate,
+            related_company_id: this.currentCompanyId
+        };
+
+        try {
+            const response = await fetch('/api/tasks', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(taskData)
+            });
+
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                alert(`✅ 提醒任务创建成功！\n已添加到四象限第${quadrant}象限`);
+                console.log('✅ 提醒任务创建成功');
+            } else {
+                throw new Error(result.message);
+            }
+
+        } catch (error) {
+            console.error('❌ 创建提醒任务失败:', error);
+            alert('创建提醒任务失败: ' + error.message);
+        }
+    }
+
+    /**
+     * 显示错误状态
+     */
+    showErrorState(message) {
+        if (this.moduleContainer) {
+            this.moduleContainer.innerHTML = `
+                <div class="card" style="margin: 20px; padding: 20px; background: #ffebee; border-radius: 8px;">
+                    <h3>❌ 模块加载失败</h3>
+                    <p>${message}</p>
+                    <button class="btn btn-secondary" data-action="go-back-to-module-selection">← 返回模块选择</button>
+                </div>
+            `;
+        }
+    }
+}
+
+// =====================================================
+// 全局实例创建
+// =====================================================
+console.log('🎯 创建贷后管理模块实例...');
+window.postLoanManagementModule = new PostLoanManagementModule();
